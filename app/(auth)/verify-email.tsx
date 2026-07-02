@@ -1,0 +1,47 @@
+import { useState, useEffect } from 'react';
+import { View, Text, Alert } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { api } from '../../src/api/client';
+import { Button } from '../../src/components/Button';
+import { LoadingScreen } from '../../src/components/LoadingScreen';
+import { colors, fontSize } from '../../src/constants/theme';
+
+export default function EmailVerificationScreen() {
+  const { token } = useLocalSearchParams<{ token: string }>();
+  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (token) verifyEmail();
+    else {
+      setStatus('error');
+      setMessage('No verification token provided');
+    }
+  }, [token]);
+
+  const verifyEmail = async () => {
+    try {
+      await api.post('/auth/verify-email', { token });
+      setStatus('success');
+      setMessage('Email verified successfully!');
+    } catch (err: any) {
+      setStatus('error');
+      setMessage(err.message || 'Verification failed');
+    }
+  };
+
+  if (status === 'loading') return <LoadingScreen message="Verifying your email..." />;
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.white, padding: 24 }}>
+      <Text style={{ fontSize: 64, marginBottom: 16 }}>{status === 'success' ? '✅' : '❌'}</Text>
+      <Text style={{ fontSize: fontSize['2xl'], fontWeight: '700', color: colors.gray[800], textAlign: 'center' }}>
+        {status === 'success' ? 'Email Verified' : 'Verification Failed'}
+      </Text>
+      <Text style={{ fontSize: fontSize.md, color: colors.gray[500], textAlign: 'center', marginTop: 8, marginBottom: 32 }}>
+        {message}
+      </Text>
+      <Button title="Continue to Login" onPress={() => router.replace('/(auth)/login')} />
+    </View>
+  );
+}
