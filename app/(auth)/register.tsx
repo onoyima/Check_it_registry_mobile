@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, Image, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link, router } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { Button } from '../../src/components/Button';
+import { Input } from '../../src/components/Input';
+import { colors, fontSize, spacing } from '../../src/constants/theme';
 
 export default function RegisterScreen() {
   const [name, setName] = useState('');
@@ -33,80 +36,31 @@ export default function RegisterScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#fff' }}
+      style={{ flex: 1, backgroundColor: colors.white }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
-        <View style={{ marginBottom: 40, alignItems: 'center' }}>
-          <Text style={{ fontSize: 32, fontWeight: '700', color: '#059669' }}>Check It</Text>
-          <Text style={{ fontSize: 16, color: '#6b7280', marginTop: 8 }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing['2xl'] }}>
+        <View style={{ marginBottom: spacing['3xl'], alignItems: 'center' }}>
+          <Image
+            source={require('../../assets/logo.png')}
+            style={{ width: 80, height: 80, marginBottom: spacing.md }}
+            resizeMode="contain"
+          />
+          <Text style={{ fontSize: fontSize['4xl'], fontWeight: '700', color: colors.primary[600] }}>Check It</Text>
+          <Text style={{ fontSize: fontSize.xl, color: colors.gray[500], marginTop: spacing.sm }}>
             Create your account
           </Text>
         </View>
 
-        <View style={{ marginBottom: 16 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
-            Full Name
-          </Text>
-          <TextInput
-            style={{ borderWidth: 1, borderColor: '#d1d5db', borderRadius: 10, padding: 14, fontSize: 16 }}
-            placeholder="John Doe"
-            placeholderTextColor="#9ca3af"
-            value={name}
-            onChangeText={setName}
-          />
-        </View>
+        <Input label="Full Name" placeholder="John Doe" value={name} onChangeText={setName} />
+        <Input label="Email" placeholder="your@email.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+        <Input label="Password" placeholder="Min. 6 characters" value={password} onChangeText={setPassword} secureTextEntry containerStyle={{ marginBottom: spacing['2xl'] }} />
 
-        <View style={{ marginBottom: 16 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
-            Email
-          </Text>
-          <TextInput
-            style={{ borderWidth: 1, borderColor: '#d1d5db', borderRadius: 10, padding: 14, fontSize: 16 }}
-            placeholder="your@email.com"
-            placeholderTextColor="#9ca3af"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-        </View>
+        <Button title="Create Account" onPress={handleRegister} loading={loading} />
 
-        <View style={{ marginBottom: 24 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: '#374151', marginBottom: 6 }}>
-            Password
-          </Text>
-          <TextInput
-            style={{ borderWidth: 1, borderColor: '#d1d5db', borderRadius: 10, padding: 14, fontSize: 16 }}
-            placeholder="Min. 6 characters"
-            placeholderTextColor="#9ca3af"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
-        </View>
-
-        <TouchableOpacity
-          onPress={handleRegister}
-          disabled={loading}
-          style={{
-            backgroundColor: '#059669',
-            padding: 16,
-            borderRadius: 10,
-            alignItems: 'center',
-            opacity: loading ? 0.7 : 1,
-          }}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Create Account</Text>
-          )}
-        </TouchableOpacity>
-
-        <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 24 }}>
-          <Text style={{ color: '#6b7280' }}>Already have an account? </Text>
-          <Link href="/(auth)/login" style={{ color: '#059669', fontWeight: '600' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: spacing['2xl'] }}>
+          <Text style={{ color: colors.gray[500] }}>Already have an account? </Text>
+          <Link href="/(auth)/login" style={{ color: colors.primary[600], fontWeight: '600' }}>
             Sign In
           </Link>
         </View>

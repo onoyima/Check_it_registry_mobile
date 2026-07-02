@@ -27,7 +27,7 @@ export function Card({ children, onPress, style, padded = true }: CardProps) {
   );
 
   if (onPress) {
-    return <TouchableOpacity activeOpacity={0.7}>{content}</TouchableOpacity>;
+    return <TouchableOpacity activeOpacity={0.7} onPress={onPress}>{content}</TouchableOpacity>;
   }
 
   return content;

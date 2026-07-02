@@ -1,31 +1,17 @@
 import { Tabs } from 'expo-router';
-import { Text, View } from 'react-native';
-
-function TabIcon({ name, focused }: { name: string; focused: boolean }) {
-  const icons: Record<string, string> = {
-    dashboard: '📊',
-    devices: '📱',
-    marketplace: '🏪',
-    more: '⚙️',
-  };
-
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Text style={{ fontSize: 22 }}>{icons[name] || '📄'}</Text>
-    </View>
-  );
-}
+import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../../src/constants/theme';
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#059669',
-        tabBarInactiveTintColor: '#9ca3af',
+        tabBarActiveTintColor: colors.primary[600],
+        tabBarInactiveTintColor: colors.gray[400],
         tabBarStyle: {
           borderTopWidth: 1,
-          borderTopColor: '#e5e7eb',
+          borderTopColor: colors.gray[200],
           paddingBottom: 8,
           paddingTop: 8,
           height: 64,
@@ -40,28 +26,36 @@ export default function TabLayout() {
         name="dashboard"
         options={{
           title: 'Dashboard',
-          tabBarIcon: ({ focused }) => <TabIcon name="dashboard" focused={focused} />,
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? 'grid' : 'grid-outline'} size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="devices"
         options={{
           title: 'Devices',
-          tabBarIcon: ({ focused }) => <TabIcon name="devices" focused={focused} />,
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? 'phone-portrait' : 'phone-portrait-outline'} size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="marketplace"
         options={{
           title: 'Marketplace',
-          tabBarIcon: ({ focused }) => <TabIcon name="marketplace" focused={focused} />,
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? 'storefront' : 'storefront-outline'} size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: 'More',
-          tabBarIcon: ({ focused }) => <TabIcon name="more" focused={focused} />,
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? 'ellipsis-horizontal-circle' : 'ellipsis-horizontal-circle-outline'} size={size} color={color} />
+          ),
         }}
       />
     </Tabs>

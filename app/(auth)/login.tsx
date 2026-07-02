@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { View, Text, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, Image, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link, router } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { Button } from '../../src/components/Button';
 import { Input } from '../../src/components/Input';
-import { colors, fontSize } from '../../src/constants/theme';
+import { colors, fontSize, spacing } from '../../src/constants/theme';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -30,10 +30,15 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.white }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
-        <View style={{ alignItems: 'center', marginBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing['2xl'] }}>
+        <View style={{ alignItems: 'center', marginBottom: spacing['3xl'] }}>
+          <Image
+            source={require('../../assets/logo.png')}
+            style={{ width: 80, height: 80, marginBottom: spacing.md }}
+            resizeMode="contain"
+          />
           <Text style={{ fontSize: fontSize['4xl'], fontWeight: '700', color: colors.primary[600] }}>Check It</Text>
-          <Text style={{ fontSize: fontSize.xl, color: colors.gray[500], marginTop: 8 }}>Smart Device Registry</Text>
+          <Text style={{ fontSize: fontSize.xl, color: colors.gray[500], marginTop: spacing.sm }}>Smart Device Registry</Text>
         </View>
 
         <Input label="Email" placeholder="your@email.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />

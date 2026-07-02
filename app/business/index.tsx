@@ -14,7 +14,7 @@ export default function BusinessDashboardScreen() {
     { title: 'Create Listing', route: '/marketplace/create', icon: '➕' },
     { title: 'Seller Orders', route: '/business/seller-orders', icon: '📦' },
     { title: 'Buyer Orders', route: '/business/buyer-orders', icon: '🛒' },
-    { title: 'Payouts', route: '/business/payouts', icon: '💵' },
+    { title: 'Payout Settings', route: '/business/payout-settings', icon: '💵' },
     { title: 'Payout Settings', route: '/business/payout-settings', icon: '⚙️' },
   ];
 

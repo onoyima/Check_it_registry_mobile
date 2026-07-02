@@ -18,7 +18,9 @@ export default function PaymentCallbackScreen() {
   const processCallback = async () => {
     try {
       await api.post('/payments/callback', { reference, status });
-    } catch {} finally {
+    } catch (err) {
+      console.error('Payment callback error:', err);
+    } finally {
       setProcessing(false);
     }
   };

@@ -6,9 +6,9 @@ import { colors, fontSize } from '../../src/constants/theme';
 const menuItems = [
   { title: 'Profile', route: '/profile', icon: '👤' },
   { title: 'Notifications', route: '/notifications', icon: '🔔' },
-  { title: 'Search', route: '/search', icon: '🔍' },
+  { title: 'Search Device', route: '/search', icon: '🔍' },
   { title: 'Device Transfer', route: '/transfer', icon: '↔️' },
-  { title: 'Bulk Upload', route: '/device/bulk-register', icon: '📋' },
+  { title: 'Bulk Upload', route: '/device/bulk-register', icon: '📤' },
   { title: 'My Reports', route: '/reports', icon: '📋' },
   { title: 'Transaction History', route: '/payment/transactions', icon: '💳' },
   { title: 'Cart', route: '/marketplace/cart', icon: '🛒' },

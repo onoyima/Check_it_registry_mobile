@@ -12,6 +12,7 @@
     "prebuild": "expo prebuild"
   },
   "dependencies": {
+    "@expo/vector-icons": "^15.1.1",
     "expo": "~54.0.0",
     "expo-constants": "~18.0.0",
     "expo-dev-client": "~5.0.0",
