@@ -5,10 +5,12 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Card, CardRow } from '../../src/components/Card';
 import { Badge } from '../../src/components/Badge';
 import { EmptyState } from '../../src/components/EmptyState';
-import { colors, statusColors, fontSize } from '../../src/constants/theme';
+import { statusColors, fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 import { Transaction } from '../../src/types';
 
 export default function TransactionHistoryScreen() {
+  const { colors, isDark } = useTheme();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
 

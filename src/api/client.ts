@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3006/api';
+const API_BASE = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3006/api').replace(/\/api\/?$/, '');
 
 let authToken: string | null = null;
 
@@ -19,7 +19,7 @@ export function clearAuthToken() {
   authToken = null;
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
     super(message);
@@ -81,8 +81,16 @@ export const api = {
   get: <T>(endpoint: string) => request<T>(endpoint),
   post: <T>(endpoint: string, body?: unknown) => request<T>(endpoint, { method: 'POST', body }),
   put: <T>(endpoint: string, body?: unknown) => request<T>(endpoint, { method: 'PUT', body }),
-  delete: <T>(endpoint: string) => request<T>(endpoint, { method: 'DELETE' }),
+  delete: <T>(endpoint: string, params?: Record<string, string>) => {
+    let url = endpoint;
+    if (params) {
+      const qs = new URLSearchParams(params).toString();
+      if (qs) url += `?${qs}`;
+    }
+    return request<T>(url, { method: 'DELETE' });
+  },
+  del: <T>(endpoint: string) => request<T>(endpoint, { method: 'DELETE' }),
   patch: <T>(endpoint: string, body?: unknown) => request<T>(endpoint, { method: 'PATCH', body }),
 };
 
-export { ApiError };
+export default api;

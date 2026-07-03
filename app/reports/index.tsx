@@ -1,79 +1,109 @@
-import { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { router } from 'expo-router';
-import { api } from '../../src/api/client';
-import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Card, CardRow } from '../../src/components/Card';
-import { Badge } from '../../src/components/Badge';
-import { EmptyState } from '../../src/components/EmptyState';
-import { colors, statusColors, fontSize } from '../../src/constants/theme';
-import { Report } from '../../src/types';
+import { useState, useCallback } from 'react';
+import { View, Text, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import api from '../../src/api/client';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { Card, Badge, EmptyState, LoadingScreen } from '../../src/components';
+import { spacing, fontSize, borderRadius } from '../../src/constants/theme';
+import type { Report } from '../../src/types';
 
-export default function ReportsListScreen() {
+export default function ReportsScreen() {
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | 'lost' | 'found' | 'stolen'>('all');
 
-  useEffect(() => {
-    fetchReports();
-  }, []);
-
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     try {
-      const res = await api.get<{ reports: Report[] }>('/report-management/my-reports');
-      setReports(res.reports || []);
-    } catch {
-      setReports([]);
+      setError(null);
+      const data = await api.get<Report[]>(`/api/report-management${filter !== 'all' ? `?type=${filter}` : ''}`);
+      setReports(Array.isArray(data) ? data : []);
+    } catch (e: any) {
+      setError(e?.message || 'Failed to load reports.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, [filter]);
+
+  useFocusEffect(useCallback(() => { setLoading(true); fetchReports(); }, [fetchReports]));
+
+  const onRefresh = () => { setRefreshing(true); fetchReports(); };
+
+  const filters = ['all', 'lost', 'found', 'stolen'] as const;
+
+  if (loading && !refreshing) return <LoadingScreen />;
+
+  const bgColor = isDark ? colors.gray[900] : colors.gray[50];
+  const cardBg = isDark ? colors.gray[800] : '#fff';
+  const textColor = isDark ? colors.gray[100] : colors.gray[900];
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
-      <ScreenHeader title="My Reports" subtitle={`${reports.length} report(s)`} />
-      <View style={{ padding: 16 }}>
-        <TouchableOpacity
-          onPress={() => router.push('/reports/new')}
-          style={{
-            backgroundColor: colors.primary[600],
-            padding: 14,
-            borderRadius: 10,
-            alignItems: 'center',
-            marginBottom: 16,
-          }}
-        >
-          <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>+ New Report</Text>
-        </TouchableOpacity>
-
-        {loading ? (
-          <ActivityIndicator size="large" color={colors.primary[600]} style={{ marginTop: 40 }} />
-        ) : reports.length === 0 ? (
-          <EmptyState icon="📋" title="No reports" description="Report a lost, stolen, or found device" />
-        ) : (
-          reports.map((r) => (
-            <TouchableOpacity
-              key={r.id}
-              onPress={() => router.push(`/reports/${r.id}`)}
-              style={{
-                backgroundColor: colors.white,
-                padding: 16,
-                borderRadius: 12,
-                marginBottom: 8,
-                borderWidth: 1,
-                borderColor: colors.gray[200],
-              }}
-            >
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: '600', color: colors.gray[800], textTransform: 'capitalize' }}>{r.type} Report</Text>
-                  {r.case_id && <Text style={{ fontSize: fontSize.sm, color: colors.gray[400] }}>Case: {r.case_id}</Text>}
-                </View>
-                <Badge label={r.status} color={statusColors[r.status]} />
-              </View>
-            </TouchableOpacity>
-          ))
-        )}
+    <SafeAreaView style={{ flex: 1, backgroundColor: bgColor }}>
+      <View style={{ backgroundColor: colors.primary[600], paddingHorizontal: spacing[6], paddingTop: spacing[6], paddingBottom: spacing[6] }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontSize: fontSize['2xl'], fontWeight: '700', color: '#fff' }}>Reports</Text>
+          <TouchableOpacity onPress={() => router.push('/reports/create')} style={{ backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: borderRadius.lg, padding: spacing[2] }}>
+            <Ionicons name="add" size={24} color="#fff" />
+          </TouchableOpacity>
+        </View>
       </View>
-    </ScrollView>
+
+      <View style={{ flexDirection: 'row', paddingHorizontal: spacing[4], paddingVertical: spacing[3], gap: spacing[2], backgroundColor: bgColor }}>
+        {filters.map((f) => (
+          <TouchableOpacity
+            key={f}
+            onPress={() => setFilter(f)}
+            style={{ paddingHorizontal: spacing[4], paddingVertical: spacing[2], borderRadius: borderRadius.full, backgroundColor: filter === f ? colors.primary[600] : isDark ? colors.gray[700] : colors.gray[200] }}
+          >
+            <Text style={{ fontSize: fontSize.sm, fontWeight: '600', color: filter === f ? '#fff' : isDark ? colors.gray[300] : colors.gray[600], textTransform: 'capitalize' }}>
+              {f === 'all' ? 'All' : f}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {error && !refreshing ? (
+        <EmptyState icon="alert-circle-outline" title="Error" message={error} actionLabel="Retry" onAction={() => { setLoading(true); fetchReports(); }} />
+      ) : reports.length === 0 ? (
+        <EmptyState icon="flag-outline" title="No reports" message="No reports have been filed yet" actionLabel="Create Report" onAction={() => router.push('/reports/create')} />
+      ) : (
+        <FlatList
+          data={reports}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={{ padding: spacing[4], paddingBottom: spacing[8] }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary[600]} />}
+          renderItem={({ item }) => {
+            const isDanger = item.type === 'loss' || item.type === 'stolen';
+            return (
+              <TouchableOpacity onPress={() => router.push(`/reports/${item.id}`)}>
+                <Card style={{ marginBottom: spacing[3] }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+                    <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: (isDanger ? colors.red[500] : colors.green[500]) + '20', justifyContent: 'center', alignItems: 'center' }}>
+                      <Ionicons name={isDanger ? 'warning-outline' : 'location-outline'} size={22} color={isDanger ? colors.red[500] : colors.green[500]} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: fontSize.base, fontWeight: '600', color: textColor, textTransform: 'capitalize' }}>{item.type} Device</Text>
+                      <Text style={{ fontSize: fontSize.xs, color: colors.gray[500], marginTop: 2 }} numberOfLines={1}>{item.description}</Text>
+                      <View style={{ flexDirection: 'row', gap: spacing[2], marginTop: spacing[2] }}>
+                        <Badge variant={item.status === 'resolved' ? 'success' : item.status === 'open' ? 'error' : 'warning'}>
+                          {item.status?.replace(/_/g, ' ')}
+                        </Badge>
+                      </View>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={colors.gray[400]} />
+                  </View>
+                </Card>
+              </TouchableOpacity>
+            );
+          }}
+        />
+      )}
+    </SafeAreaView>
   );
 }

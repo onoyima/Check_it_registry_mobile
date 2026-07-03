@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { api } from '../../src/api/client';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function DeviceCheckScreen() {
+  const { isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -55,7 +57,7 @@ export default function DeviceCheckScreen() {
               borderRadius: 10,
               padding: 14,
               fontSize: 16,
-              backgroundColor: '#fff',
+              backgroundColor: isDark ? '#1f2937' : '#fff',
             }}
             placeholder="Enter IMEI or serial number"
             value={query}
@@ -85,7 +87,7 @@ export default function DeviceCheckScreen() {
             <View
               style={{
                 marginTop: 24,
-                backgroundColor: '#fff',
+              backgroundColor: isDark ? '#1f2937' : '#fff',
                 padding: 16,
                 borderRadius: 12,
                 borderWidth: 1,

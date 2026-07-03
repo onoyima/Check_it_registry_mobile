@@ -1,97 +1,117 @@
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
-import { router } from 'expo-router';
-import { api } from '../../src/api/client';
-import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Button } from '../../src/components/Button';
-import { Input } from '../../src/components/Input';
-import { Card } from '../../src/components/Card';
-import { colors, fontSize } from '../../src/constants/theme';
-import { Device } from '../../src/types';
+import { useState } from "react";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import api from "../../src/api/client";
+import { ScreenHeader } from "../../src/components";
+import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
+import { useTheme } from "../../src/contexts/ThemeContext";
 
 export default function CreateListingScreen() {
-  const [devices, setDevices] = useState<Device[]>([]);
-  const [selectedDeviceId, setSelectedDeviceId] = useState('');
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
+  const [form, setForm] = useState({
+    device_id: "", title: "", description: "", price: "", condition: "good",
+  });
   const [loading, setLoading] = useState(false);
-  const [fetchingDevices, setFetchingDevices] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchDevices();
-  }, []);
+  const update = (key: string, value: string) => setForm((p) => ({ ...p, [key]: value }));
 
-  const fetchDevices = async () => {
-    try {
-      const res = await api.get<{ devices: Device[] }>('/device-management/my-devices');
-      setDevices(res.devices || []);
-    } catch {
-      setDevices([]);
-    } finally {
-      setFetchingDevices(false);
-    }
-  };
+  const conditions = ["new", "excellent", "good", "fair", "poor"];
 
-  const handleCreate = async () => {
-    if (!selectedDeviceId) { Alert.alert('Error', 'Select a device'); return; }
-    if (!title.trim()) { Alert.alert('Error', 'Enter a title'); return; }
-    if (!price || isNaN(Number(price)) || Number(price) <= 0) { Alert.alert('Error', 'Enter a valid price'); return; }
-
+  const handleSubmit = async () => {
+    if (!form.device_id.trim()) { setError("Device ID is required."); return; }
+    if (!form.title.trim()) { setError("Title is required."); return; }
+    if (!form.price.trim()) { setError("Price is required."); return; }
     setLoading(true);
+    setError(null);
     try {
-      await api.post('/marketplace', {
-        device_id: selectedDeviceId,
-        title: title.trim(),
-        description: description.trim(),
-        price: Number(price),
+      await api.post("/api/marketplace", {
+        device_id: Number(form.device_id),
+        title: form.title.trim(),
+        description: form.description.trim(),
+        price: Number(form.price),
+        condition: form.condition,
       });
-      Alert.alert('Success', 'Listing created!', [{ text: 'OK', onPress: () => router.back() }]);
-    } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to create listing');
+      Alert.alert("Listed", "Your device is now listed on the marketplace.", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    } catch (e: any) {
+      setError(e?.message || "Failed to create listing.");
     } finally {
       setLoading(false);
     }
   };
 
+  const inputStyle = {
+    borderWidth: 1, borderColor: colors.gray[300], borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing[4], paddingVertical: spacing[3], fontSize: fontSize.base,
+    color: colors.gray[900], marginTop: spacing[1],
+  };
+
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.gray[50] }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView style={{ flex: 1 }}>
-        <ScreenHeader title="Create Listing" subtitle="Sell a device" />
-        <View style={{ padding: 16 }}>
-          <Text style={{ fontSize: fontSize.base, fontWeight: '600', color: colors.gray[700], marginBottom: 8 }}>Device</Text>
-          {fetchingDevices ? (
-            <Text style={{ color: colors.gray[400] }}>Loading devices...</Text>
-          ) : devices.length === 0 ? (
-            <Card style={{ padding: 16, marginBottom: 16 }}>
-              <Text style={{ color: colors.gray[500] }}>No devices registered. Register a device first.</Text>
-            </Card>
-          ) : (
-            devices.map((d) => (
-              <Card
-                key={d.id}
-                onPress={() => setSelectedDeviceId(d.id)}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
+      <ScreenHeader title="Create Listing" onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={{ padding: spacing[4] }} keyboardShouldPersistTaps="handled">
+        <View style={{ backgroundColor: isDark ? colors.gray[800] : "#fff", borderRadius: borderRadius.xl, padding: spacing[6] }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginBottom: spacing[1] }}>Device ID *</Text>
+          <TextInput style={inputStyle} placeholder="Enter device ID" placeholderTextColor={colors.gray[400]}
+            value={form.device_id} onChangeText={(v) => update("device_id", v)} keyboardType="number-pad" />
+
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginTop: spacing[4], marginBottom: spacing[1] }}>Title *</Text>
+          <TextInput style={inputStyle} placeholder="e.g. Samsung Galaxy S24 Ultra" placeholderTextColor={colors.gray[400]}
+            value={form.title} onChangeText={(v) => update("title", v)} />
+
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginTop: spacing[4], marginBottom: spacing[1] }}>Description</Text>
+          <TextInput style={[inputStyle, { minHeight: 80, textAlignVertical: "top" }]} placeholder="Describe the device condition, accessories, etc."
+            placeholderTextColor={colors.gray[400]} value={form.description} onChangeText={(v) => update("description", v)} multiline />
+
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginTop: spacing[4], marginBottom: spacing[1] }}>Price (GH₵) *</Text>
+          <TextInput style={inputStyle} placeholder="e.g. 2500" placeholderTextColor={colors.gray[400]}
+            value={form.price} onChangeText={(v) => update("price", v)} keyboardType="decimal-pad" />
+
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginTop: spacing[4], marginBottom: spacing[2] }}>Condition</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing[2] }}>
+            {conditions.map((c) => (
+              <TouchableOpacity
+                key={c}
+                onPress={() => update("condition", c)}
                 style={{
-                  marginBottom: 8,
-                  borderColor: selectedDeviceId === d.id ? colors.primary[500] : colors.gray[200],
-                  borderWidth: selectedDeviceId === d.id ? 2 : 1,
+                  paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: borderRadius.full,
+                  backgroundColor: form.condition === c ? colors.primary[600] : colors.gray[100],
                 }}
               >
-                <View style={{ padding: 14 }}>
-                  <Text style={{ fontWeight: '600', color: colors.gray[800] }}>{d.brand} {d.model}</Text>
-                  {d.imei && <Text style={{ fontSize: fontSize.sm, color: colors.gray[400], marginTop: 2 }}>IMEI: {d.imei}</Text>}
-                </View>
-              </Card>
-            ))
+                <Text style={{ fontSize: fontSize.sm, fontWeight: "500", color: form.condition === c ? "#fff" : colors.gray[600], textTransform: "capitalize" }}>
+                  {c}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {error && (
+            <View style={{ marginTop: spacing[4], padding: spacing[3], backgroundColor: "#FEF2F2", borderRadius: borderRadius.lg, borderLeftWidth: 3, borderLeftColor: themeColors.red }}>
+              <Text style={{ color: themeColors.red, fontSize: fontSize.sm }}>{error}</Text>
+            </View>
           )}
 
-          <Input label="Listing Title" placeholder="e.g. Samsung Galaxy S24 - Mint Condition" value={title} onChangeText={setTitle} />
-          <Input label="Description" placeholder="Describe the device condition, accessories, etc." value={description} onChangeText={setDescription} multiline style={{ minHeight: 100, textAlignVertical: 'top' as any }} />
-          <Input label="Price (₦)" placeholder="Enter amount" value={price} onChangeText={setPrice} keyboardType="decimal-pad" />
-
-          <Button title="Create Listing" onPress={handleCreate} loading={loading} style={{ marginTop: 8 }} icon="🏪" />
+          <TouchableOpacity
+            onPress={handleSubmit}
+            disabled={loading || !form.device_id.trim() || !form.title.trim() || !form.price.trim()}
+            style={{
+              backgroundColor: loading || !form.device_id.trim() || !form.title.trim() || !form.price.trim() ? colors.gray[300] : themeColors.purple || colors.primary[600],
+              borderRadius: borderRadius.lg, height: 48, justifyContent: "center", alignItems: "center",
+              marginTop: spacing[6], flexDirection: "row", gap: spacing[2],
+            }}
+          >
+            {loading ? <ActivityIndicator color="#fff" /> : <Ionicons name="pricetag-outline" size={20} color="#fff" />}
+            <Text style={{ color: "#fff", fontSize: fontSize.base, fontWeight: "600" }}>
+              {loading ? "Creating..." : "List for Sale"}
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

@@ -20,6 +20,7 @@
     "expo-router": "~5.0.0",
     "expo-secure-store": "~14.0.0",
     "expo-status-bar": "~2.0.0",
+    "metro-runtime": "^0.83.3",
     "nativewind": "^4.1.23",
     "react": "19.1.0",
     "react-native": "0.81.0",
@@ -28,7 +29,7 @@
     "tailwindcss": "3.4.17"
   },
   "devDependencies": {
-    "@types/react": "~19.0.0",
+    "@types/react": "^19.1.0",
     "typescript": "~5.4.0"
   },
   "private": true

@@ -1,94 +1,147 @@
-import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
-import { useState, useEffect } from 'react';
-import { TouchableOpacity } from 'react-native';
-import { api } from '../../src/api/client';
-import { Device } from '../../src/types';
+import { useState, useCallback } from "react";
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Animated } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import api from "../../src/api/client";
+import { Card, Badge, LoadingScreen } from "../../src/components";
+import { useTheme } from "../../src/contexts/ThemeContext";
+import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
+import type { Device } from "../../src/types";
 
-export default function DeviceDetailsScreen() {
+export default function DeviceDetailScreen() {
+  const { colors, isDark } = useTheme();
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [device, setDevice] = useState<Device | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const fadeAnim = useState(() => new Animated.Value(0))[0];
 
-  useEffect(() => {
-    fetchDevice();
-  }, [id]);
-
-  const fetchDevice = async () => {
+  const fetchDevice = useCallback(async () => {
     try {
-      const res = await api.get<{ device: Device }>(`/device-management/${id}`);
-      setDevice(res.device);
-    } catch {
-      setDevice(null);
+      setError(null);
+      const data = await api.get<Device>(`/api/device-management/${id}`);
+      setDevice(data);
+      Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
+    } catch (e: any) {
+      setError(e?.message || "Failed to load device details.");
     } finally {
       setLoading(false);
     }
+  }, [id]);
+
+  useFocusEffect(useCallback(() => { fetchDevice(); }, [fetchDevice]));
+
+  const handleDelete = () => {
+    Alert.alert("Delete Device", "Are you sure? This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await api.del(`/api/device-management/${id}`);
+            Alert.alert("Deleted", "Device has been removed.", [{ text: "OK", onPress: () => router.back() }]);
+          } catch (e: any) {
+            Alert.alert("Error", e?.message || "Failed to delete device.");
+          }
+        },
+      },
+    ]);
   };
 
-  if (loading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#059669" />
-      </View>
-    );
-  }
+  if (loading) return <LoadingScreen />;
 
-  if (!device) {
+  if (error || !device) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
-        <Text style={{ fontSize: 40 }}>📱</Text>
-        <Text style={{ fontSize: 16, color: '#6b7280', marginTop: 12 }}>Device not found</Text>
-      </View>
-    );
-  }
-
-  return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#f9fafb' }}>
-      <View style={{ padding: 24, paddingTop: 60, backgroundColor: '#059669' }}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ color: '#fff', fontSize: 16 }}>← Back</Text>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50], justifyContent: "center", alignItems: "center" }}>
+        <Ionicons name="alert-circle-outline" size={48} color={themeColors.red} />
+        <Text style={{ marginTop: spacing[3], color: colors.gray[600] }}>{error || "Device not found"}</Text>
+        <TouchableOpacity onPress={() => router.back()} style={{ marginTop: spacing[4], backgroundColor: colors.primary[600], borderRadius: borderRadius.lg, paddingHorizontal: spacing[6], paddingVertical: spacing[3] }}>
+          <Text style={{ color: "#fff", fontWeight: "600" }}>Go Back</Text>
         </TouchableOpacity>
-        <Text style={{ fontSize: 22, fontWeight: '700', color: '#fff', marginTop: 12 }}>
-          {device.brand} {device.model}
-        </Text>
-      </View>
+      </SafeAreaView>
+    );
+  }
 
-      <View style={{ padding: 16 }}>
-        <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#e5e7eb' }}>
-          <DetailRow label="Brand" value={device.brand} />
-          <DetailRow label="Model" value={device.model} />
-          {device.imei && <DetailRow label="IMEI" value={device.imei} />}
-          {device.serial_number && <DetailRow label="Serial No." value={device.serial_number} />}
-          {device.color && <DetailRow label="Color" value={device.color} />}
-          {device.year && <DetailRow label="Year" value={String(device.year)} />}
-          <DetailRow label="Status" value={device.status} />
-          <DetailRow label="Verified" value={device.is_verified ? 'Yes' : 'No'} />
-        </View>
+  const detailRows = [
+    { label: "IMEI", value: device.imei, icon: "key-outline" },
+    { label: "Brand", value: device.brand, icon: "business-outline" },
+    { label: "Model", value: device.model, icon: "cube-outline" },
+    { label: "Color", value: device.color, icon: "color-palette-outline" },
+    { label: "Storage", value: device.storage, icon: "server-outline" },
+    { label: "Status", value: device.status, icon: "flag-outline" },
+  ];
 
-        <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
-          <TouchableOpacity
-            style={{ flex: 1, backgroundColor: '#ef4444', padding: 14, borderRadius: 10, alignItems: 'center' }}
-            onPress={() => router.push(`/reports/new?deviceId=${device.id}` as any)}
-          >
-            <Text style={{ color: '#fff', fontWeight: '600' }}>Report Incident</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{ flex: 1, backgroundColor: '#8b5cf6', padding: 14, borderRadius: 10, alignItems: 'center' }}
-            onPress={() => router.push(`/transfer?deviceId=${device.id}` as any)}
-          >
-            <Text style={{ color: '#fff', fontWeight: '600' }}>Transfer</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </ScrollView>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' }}>
-      <Text style={{ fontSize: 14, color: '#6b7280' }}>{label}</Text>
-      <Text style={{ fontSize: 14, fontWeight: '500', color: '#111827', textTransform: 'capitalize' }}>{value}</Text>
-    </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing[8] }}>
+        <View style={{ backgroundColor: colors.primary[600], padding: spacing[6], flexDirection: "row", alignItems: "center" }}>
+          <TouchableOpacity onPress={() => router.back()} style={{ marginRight: spacing[3] }}>
+            <Ionicons name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: fontSize.xl, fontWeight: "700", color: "#fff" }}>
+              {device.brand} {device.model}
+            </Text>
+            <Text style={{ fontSize: fontSize.sm, color: "rgba(255,255,255,0.8)" }}>Device Details</Text>
+          </View>
+          <View style={{ flexDirection: "row", gap: spacing[2] }}>
+            <Badge variant={device.is_verified ? "success" : "warning"}>
+              {device.is_verified ? "Verified" : "Unverified"}
+            </Badge>
+          </View>
+        </View>
+
+        <Animated.View style={{ padding: spacing[4], opacity: fadeAnim }}>
+          <Card>
+            {detailRows.map((row) => (
+              <View key={row.label} style={{ flexDirection: "row", alignItems: "center", paddingVertical: spacing[3], borderBottomWidth: 1, borderBottomColor: colors.gray[100] }}>
+                <Ionicons name={row.icon as any} size={18} color={colors.gray[400]} style={{ width: 24 }} />
+                <Text style={{ fontSize: fontSize.sm, color: colors.gray[500], width: 80 }}>{row.label}</Text>
+                <Text style={{ flex: 1, fontSize: fontSize.base, fontWeight: "500", color: colors.gray[800] }}>{row.value || "N/A"}</Text>
+              </View>
+            ))}
+          </Card>
+
+          {device.reports && device.reports.length > 0 && (
+            <View style={{ marginTop: spacing[4] }}>
+              <Text style={{ fontSize: fontSize.lg, fontWeight: "600", color: colors.gray[800], marginBottom: spacing[3] }}>Reports</Text>
+              {device.reports.map((r: any) => (
+                <Card key={r.id} style={{ marginBottom: spacing[2] }}>
+                  <Text style={{ fontWeight: "600", color: colors.gray[800] }}>{r.type}</Text>
+                  <Text style={{ fontSize: fontSize.sm, color: colors.gray[500], marginTop: 2 }}>{r.description}</Text>
+                  <Badge variant={r.status === "resolved" ? "success" : "warning"} style={{ marginTop: spacing[2], alignSelf: "flex-start" }}>{r.status}</Badge>
+                </Card>
+              ))}
+            </View>
+          )}
+
+          <View style={{ flexDirection: "row", gap: spacing[3], marginTop: spacing[6] }}>
+            <TouchableOpacity
+              onPress={() => router.push(`/transfer/new?deviceId=${device.id}`)}
+              style={{ flex: 1, backgroundColor: colors.primary[600], borderRadius: borderRadius.lg, padding: spacing[3], alignItems: "center", flexDirection: "row", justifyContent: "center", gap: spacing[2] }}
+            >
+              <Ionicons name="swap-horizontal-outline" size={18} color="#fff" />
+              <Text style={{ color: "#fff", fontWeight: "600", fontSize: fontSize.sm }}>Transfer</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => router.push(`/reports/create?deviceId=${device.id}`)}
+              style={{ flex: 1, backgroundColor: themeColors.red, borderRadius: borderRadius.lg, padding: spacing[3], alignItems: "center", flexDirection: "row", justifyContent: "center", gap: spacing[2] }}
+            >
+              <Ionicons name="flag-outline" size={18} color="#fff" />
+              <Text style={{ color: "#fff", fontWeight: "600", fontSize: fontSize.sm }}>Report</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleDelete}
+              style={{ backgroundColor: isDark ? colors.gray[700] : '#fff', borderRadius: borderRadius.lg, padding: spacing[3], borderWidth: 1, borderColor: themeColors.red, justifyContent: "center", alignItems: "center" }}
+            >
+              <Ionicons name="trash-outline" size={18} color={themeColors.red} />
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

@@ -6,11 +6,13 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Button } from '../../src/components/Button';
 import { Input } from '../../src/components/Input';
 import { Card } from '../../src/components/Card';
-import { colors, fontSize } from '../../src/constants/theme';
+import { fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 const paymentTypes = ['card', 'bank_transfer', 'paystack', 'stripe'];
 
 export default function PaymentAddMethodScreen() {
+  const { colors, isDark } = useTheme();
   const [type, setType] = useState('card');
   const [accountName, setAccountName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');

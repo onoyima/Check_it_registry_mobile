@@ -6,9 +6,11 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Card } from '../../src/components/Card';
 import { Button } from '../../src/components/Button';
 import { EmptyState } from '../../src/components/EmptyState';
-import { colors, fontSize } from '../../src/constants/theme';
+import { fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function PaymentMethodSelectionScreen() {
+  const { colors, isDark } = useTheme();
   const [methods, setMethods] = useState<any[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

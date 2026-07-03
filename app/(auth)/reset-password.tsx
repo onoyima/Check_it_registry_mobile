@@ -4,9 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { api } from '../../src/api/client';
 import { Button } from '../../src/components/Button';
 import { Input } from '../../src/components/Input';
-import { colors, fontSize } from '../../src/constants/theme';
+import { fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function PasswordResetScreen() {
+  const { colors, isDark } = useTheme();
   const { token } = useLocalSearchParams<{ token: string }>();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');

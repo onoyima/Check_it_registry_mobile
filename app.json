@@ -8,8 +8,11 @@
     "userInterfaceStyle": "automatic",
     "scheme": "checkit",
     "splash": {
-      "backgroundColor": "#059669"
+      "image": "./assets/splash-icon.png",
+      "backgroundColor": "#059669",
+      "resizeMode": "contain"
     },
+    "backgroundColor": "#059669",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.checkit.mobile"

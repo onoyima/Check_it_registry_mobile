@@ -1,136 +1,152 @@
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
-import { router } from 'expo-router';
-import { api } from '../../src/api/client';
-import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Button } from '../../src/components/Button';
-import { Input } from '../../src/components/Input';
-import { Card } from '../../src/components/Card';
-import { LoadingScreen } from '../../src/components/LoadingScreen';
-import { colors, fontSize } from '../../src/constants/theme';
-import { Device } from '../../src/types';
+import { useState, useCallback } from "react";
+import { View, Text, FlatList, TouchableOpacity, RefreshControl, Alert } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter, useFocusEffect } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import api from "../../src/api/client";
+import { Card, Badge, EmptyState, LoadingScreen } from "../../src/components";
+import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
+import { useTheme } from "../../src/contexts/ThemeContext";
 
-export default function DeviceTransferScreen() {
-  const [devices, setDevices] = useState<Device[]>([]);
-  const [selectedDeviceId, setSelectedDeviceId] = useState('');
-  const [recipientEmail, setRecipientEmail] = useState('');
-  const [otp, setOtp] = useState('');
-  const [step, setStep] = useState<'select' | 'otp' | 'done'>('select');
+interface TransferRequest {
+  id: number;
+  device_id: number;
+  from_user_id: number;
+  to_user_id: number;
+  status: string;
+  created_at: string;
+  device?: { brand: string; model: string; imei: string };
+  from_user?: { name: string };
+  to_user?: { name: string };
+}
+
+export default function TransferScreen() {
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
+  const [transfers, setTransfers] = useState<TransferRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<"sent" | "received">("received");
 
-  useEffect(() => {
-    fetchDevices();
-  }, []);
-
-  const fetchDevices = async () => {
+  const fetchTransfers = useCallback(async () => {
     try {
-      const res = await api.get<{ devices: Device[] }>('/device-management/my-devices');
-      setDevices(res.devices || []);
-    } catch {
-      setDevices([]);
+      setError(null);
+      const data = await api.get<TransferRequest[]>(`/api/device-transfer?direction=${tab}`);
+      setTransfers(Array.isArray(data) ? data : []);
+    } catch (e: any) {
+      setError(e?.message || "Failed to load transfers.");
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, [tab]);
 
-  const handleInitiate = async () => {
-    if (!selectedDeviceId) { Alert.alert('Error', 'Select a device'); return; }
-    if (!recipientEmail.trim()) { Alert.alert('Error', 'Enter recipient email'); return; }
+  useFocusEffect(useCallback(() => { setLoading(true); fetchTransfers(); }, [fetchTransfers]));
 
-    setSubmitting(true);
+  const onRefresh = () => { setRefreshing(true); fetchTransfers(); };
+
+  const handleAction = async (id: number, action: "approved" | "rejected") => {
     try {
-      await api.post('/device-transfer/initiate', { device_id: selectedDeviceId, recipient_email: recipientEmail.trim() });
-      setStep('otp');
-    } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to initiate transfer');
-    } finally {
-      setSubmitting(false);
+      await api.patch(`/api/device-transfer/${id}`, { status: action });
+      fetchTransfers();
+    } catch (e: any) {
+      Alert.alert("Error", e?.message || `Failed to ${action} transfer.`);
     }
   };
 
-  const handleVerifyOtp = async () => {
-    if (!otp.trim()) { Alert.alert('Error', 'Enter the OTP'); return; }
+  if (loading && !refreshing) return <LoadingScreen />;
 
-    setSubmitting(true);
-    try {
-      await api.post('/device-transfer/verify', { device_id: selectedDeviceId, otp: otp.trim() });
-      setStep('done');
-    } catch (err: any) {
-      Alert.alert('Error', err.message || 'OTP verification failed');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (loading) return <LoadingScreen />;
+  const tabs = [
+    { key: "received" as const, label: "Received" },
+    { key: "sent" as const, label: "Sent" },
+  ];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.gray[50] }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView style={{ flex: 1 }}>
-        <ScreenHeader title="Transfer Device" subtitle="Transfer ownership to another user" />
-
-        <View style={{ padding: 16 }}>
-          {step === 'done' ? (
-            <Card>
-              <View style={{ padding: 24, alignItems: 'center' }}>
-                <Text style={{ fontSize: 48, marginBottom: 16 }}>✅</Text>
-                <Text style={{ fontSize: fontSize['2xl'], fontWeight: '700', color: colors.gray[800] }}>Transfer Complete</Text>
-                <Text style={{ fontSize: fontSize.md, color: colors.gray[500], textAlign: 'center', marginTop: 8 }}>
-                  Ownership has been transferred successfully.
-                </Text>
-                <Button title="Done" onPress={() => router.back()} style={{ marginTop: 24 }} />
-              </View>
-            </Card>
-          ) : (
-            <>
-              {step === 'select' && (
-                <>
-                  <Text style={{ fontSize: fontSize.base, fontWeight: '600', color: colors.gray[700], marginBottom: 8 }}>Select Device</Text>
-                  {devices.length === 0 ? (
-                    <Card style={{ padding: 16, marginBottom: 16 }}>
-                      <Text style={{ color: colors.gray[500] }}>No devices to transfer</Text>
-                    </Card>
-                  ) : (
-                    devices.map((d) => (
-                      <Card
-                        key={d.id}
-                        onPress={() => setSelectedDeviceId(d.id)}
-                        style={{
-                          marginBottom: 8,
-                          borderColor: selectedDeviceId === d.id ? colors.primary[500] : colors.gray[200],
-                          borderWidth: selectedDeviceId === d.id ? 2 : 1,
-                        }}
-                      >
-                        <View style={{ padding: 14 }}>
-                          <Text style={{ fontWeight: '600', color: colors.gray[800] }}>{d.brand} {d.model}</Text>
-                          {d.imei && <Text style={{ fontSize: fontSize.sm, color: colors.gray[400] }}>IMEI: {d.imei}</Text>}
-                        </View>
-                      </Card>
-                    ))
-                  )}
-
-                  <Input label="Recipient Email" placeholder="Email of the new owner" value={recipientEmail} onChangeText={setRecipientEmail} keyboardType="email-address" autoCapitalize="none" />
-                  <Button title="Initiate Transfer" onPress={handleInitiate} loading={submitting} icon="↔️" />
-                </>
-              )}
-
-              {step === 'otp' && (
-                <Card>
-                  <View style={{ padding: 16 }}>
-                    <Text style={{ fontSize: fontSize.lg, fontWeight: '600', color: colors.gray[800], marginBottom: 8 }}>Enter OTP</Text>
-                    <Text style={{ fontSize: fontSize.sm, color: colors.gray[500], marginBottom: 16 }}>
-                      An OTP has been sent to the recipient's email.
-                    </Text>
-                    <Input placeholder="Enter OTP code" value={otp} onChangeText={setOtp} keyboardType="number-pad" />
-                    <Button title="Verify OTP" onPress={handleVerifyOtp} loading={submitting} />
-                  </View>
-                </Card>
-              )}
-            </>
-          )}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
+      <View style={{ backgroundColor: colors.primary[600], padding: spacing[6] }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}>
+            <TouchableOpacity onPress={() => router.back()}>
+              <Ionicons name="arrow-back" size={24} color="#fff" />
+            </TouchableOpacity>
+            <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: "#fff" }}>Transfers</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => router.push("/transfer/new")}
+            style={{ backgroundColor: "rgba(255,255,255,0.2)", borderRadius: borderRadius.lg, padding: spacing[2] }}
+          >
+            <Ionicons name="add" size={24} color="#fff" />
+          </TouchableOpacity>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </View>
+
+      <View style={{ flexDirection: "row", paddingHorizontal: spacing[4], paddingVertical: spacing[3], gap: spacing[2] }}>
+        {tabs.map((t) => (
+          <TouchableOpacity
+            key={t.key}
+            onPress={() => setTab(t.key)}
+            style={{
+              flex: 1, paddingVertical: spacing[2], borderRadius: borderRadius.full,
+              backgroundColor: tab === t.key ? colors.primary[600] : colors.gray[200],
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: tab === t.key ? "#fff" : colors.gray[600] }}>
+              {t.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {error && !refreshing ? (
+        <EmptyState icon="alert-circle-outline" title="Error" message={error} actionLabel="Retry" onAction={() => { setLoading(true); fetchTransfers(); }} />
+      ) : transfers.length === 0 ? (
+        <EmptyState icon="swap-horizontal-outline" title="No transfers" message={tab === "received" ? "No one has transferred a device to you yet" : "You haven't sent any transfer requests"} actionLabel="New Transfer" onAction={() => router.push("/transfer/new")} />
+      ) : (
+        <FlatList
+          data={transfers}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={{ padding: spacing[4], paddingBottom: spacing[8] }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary[600]} />}
+          renderItem={({ item }) => (
+            <Card style={{ marginBottom: spacing[3] }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}>
+                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.blue + "15", justifyContent: "center", alignItems: "center" }}>
+                  <Ionicons name="swap-horizontal-outline" size={22} color={themeColors.blue} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: fontSize.base, fontWeight: "600", color: colors.gray[900] }}>
+                    {item.device ? `${item.device.brand} ${item.device.model}` : `Device #${item.device_id}`}
+                  </Text>
+                  <Text style={{ fontSize: fontSize.xs, color: colors.gray[500] }}>
+                    {tab === "received" ? `From: ${item.from_user?.name || "Unknown"}` : `To: ${item.to_user?.name || "Unknown"}`}
+                  </Text>
+                  <Badge variant={item.status === "approved" ? "success" : item.status === "rejected" ? "error" : "warning"} style={{ marginTop: spacing[1], alignSelf: "flex-start" }}>
+                    {item.status}
+                  </Badge>
+                </View>
+              </View>
+              {tab === "received" && item.status === "pending" && (
+                <View style={{ flexDirection: "row", gap: spacing[2], marginTop: spacing[3] }}>
+                  <TouchableOpacity
+                    onPress={() => handleAction(item.id, "approved")}
+                    style={{ flex: 1, backgroundColor: themeColors.green, borderRadius: borderRadius.lg, padding: spacing[2], alignItems: "center" }}
+                  >
+                    <Text style={{ color: "#fff", fontWeight: "600", fontSize: fontSize.sm }}>Accept</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleAction(item.id, "rejected")}
+                    style={{ flex: 1, backgroundColor: themeColors.red, borderRadius: borderRadius.lg, padding: spacing[2], alignItems: "center" }}
+                  >
+                    <Text style={{ color: "#fff", fontWeight: "600", fontSize: fontSize.sm }}>Decline</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </Card>
+          )}
+        />
+      )}
+    </SafeAreaView>
   );
 }

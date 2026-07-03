@@ -3,7 +3,8 @@ import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert } fr
 import { api } from '../../src/api/client';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { EmptyState } from '../../src/components/EmptyState';
-import { colors, fontSize } from '../../src/constants/theme';
+import { fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function AdminLEAManagementScreen() {
   const [agencies, setAgencies] = useState<any[]>([]);

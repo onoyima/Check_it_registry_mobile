@@ -5,9 +5,11 @@ import { api } from '../../src/api/client';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Badge } from '../../src/components/Badge';
 import { EmptyState } from '../../src/components/EmptyState';
-import { colors, statusColors, fontSize } from '../../src/constants/theme';
+import { statusColors, fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function BusinessMyListingsScreen() {
+  const { colors, isDark } = useTheme();
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 

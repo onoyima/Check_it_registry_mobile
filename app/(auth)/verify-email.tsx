@@ -4,9 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { api } from '../../src/api/client';
 import { Button } from '../../src/components/Button';
 import { LoadingScreen } from '../../src/components/LoadingScreen';
-import { colors, fontSize, spacing } from '../../src/constants/theme';
+import { fontSize, spacing } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function EmailVerificationScreen() {
+  const { colors, isDark } = useTheme();
   const { token } = useLocalSearchParams<{ token: string }>();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('');

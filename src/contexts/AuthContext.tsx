@@ -7,9 +7,9 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (email: string, password: string, name: string, phone?: string) => Promise<void>;
   logout: () => Promise<void>;
-  updateUser: (userData: User) => Promise<void>;
+  updateUser: (userData: Partial<User>) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
@@ -71,9 +71,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (email: string, password: string, name: string, phone?: string) => {
     try {
-      const res = await api.post<{ token: string; user: User }>('/auth/register', { name, email, password });
+      const body: any = { name, email, password };
+      if (phone) body.phone = phone;
+      const res = await api.post<{ token: string; user: User }>('/auth/register', body);
       await persistSession(res.token, res.user);
     } catch (err) {
       await clearSession();
@@ -85,21 +87,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await clearSession();
   };
 
-  const updateUser = async (userData: User) => {
-    await SecureStore.setItemAsync('user_data', JSON.stringify(userData));
-    setUser(userData);
+  const updateUser = async (userData: Partial<User>) => {
+    const current = user;
+    if (current) {
+      const updated = { ...current, ...userData };
+      await SecureStore.setItemAsync('user_data', JSON.stringify(updated));
+      setUser(updated);
+    }
   };
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await api.get<{ user: User }>('/auth/me');
+      const res = await api.get<{ user: User } | User>('/auth/me');
+      const userData = 'user' in res ? res.user : res;
       const current = await SecureStore.getItemAsync('user_data');
       if (current) {
-        const updated = { ...JSON.parse(current), ...res.user };
+        const updated = { ...JSON.parse(current), ...userData };
         await SecureStore.setItemAsync('user_data', JSON.stringify(updated));
         setUser(updated);
       } else {
-        setUser(res.user);
+        setUser(userData);
       }
     } catch {
       // ignore refresh failures - session may still be valid

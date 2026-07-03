@@ -5,9 +5,11 @@ import { api } from '../../src/api/client';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Card, CardRow } from '../../src/components/Card';
 import { Button } from '../../src/components/Button';
-import { colors, fontSize } from '../../src/constants/theme';
+import { fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function PaymentConfirmationScreen() {
+  const { colors, isDark } = useTheme();
   const { amount, reference, listingId } = useLocalSearchParams<{ amount: string; reference: string; listingId: string }>();
   const [loading, setLoading] = useState(false);
 

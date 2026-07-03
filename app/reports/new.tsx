@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { api } from '../../src/api/client';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function ReportIncidentScreen() {
   const { deviceId } = useLocalSearchParams<{ deviceId: string }>();
+  const { isDark } = useTheme();
   const [type, setType] = useState<'theft' | 'loss' | 'found'>('theft');
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
@@ -57,7 +59,7 @@ export default function ReportIncidentScreen() {
                 onPress={() => setType(t.key as any)}
                 style={{
                   flex: 1,
-                  backgroundColor: type === t.key ? t.color : '#fff',
+                  backgroundColor: type === t.key ? t.color : isDark ? '#1f2937' : '#fff',
                   padding: 12,
                   borderRadius: 10,
                   alignItems: 'center',
@@ -80,7 +82,7 @@ export default function ReportIncidentScreen() {
               borderRadius: 10,
               padding: 14,
               fontSize: 16,
-              backgroundColor: '#fff',
+              backgroundColor: isDark ? '#1f2937' : '#fff',
               minHeight: 120,
               textAlignVertical: 'top',
             }}

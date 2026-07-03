@@ -4,9 +4,11 @@ import { api } from '../../src/api/client';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Card, CardRow } from '../../src/components/Card';
 import { Badge } from '../../src/components/Badge';
-import { colors, statusColors, fontSize } from '../../src/constants/theme';
+import { statusColors, fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function LEADeviceSearchScreen() {
+  const { colors, isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<any[]>([]);

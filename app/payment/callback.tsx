@@ -4,9 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { api } from '../../src/api/client';
 import { LoadingScreen } from '../../src/components/LoadingScreen';
 import { Button } from '../../src/components/Button';
-import { colors, fontSize } from '../../src/constants/theme';
+import { fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function PaymentCallbackScreen() {
+  const { colors, isDark } = useTheme();
   const { reference, status } = useLocalSearchParams<{ reference: string; status: string }>();
   const [processing, setProcessing] = useState(true);
 

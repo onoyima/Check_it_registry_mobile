@@ -1,131 +1,122 @@
-import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
-import { router } from 'expo-router';
-import { api } from '../../src/api/client';
+import { useState } from "react";
+import {
+  View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import api from "../../src/api/client";
+import { ScreenHeader, Input } from "../../src/components";
+import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
+import { useTheme } from "../../src/contexts/ThemeContext";
 
-export default function DeviceRegisterScreen() {
-  const [brand, setBrand] = useState('');
-  const [model, setModel] = useState('');
-  const [imei, setImei] = useState('');
-  const [serialNumber, setSerialNumber] = useState('');
-  const [type, setType] = useState('');
-  const [color, setColor] = useState('');
-  const [year, setYear] = useState('');
+export default function RegisterDeviceScreen() {
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
+  const [form, setForm] = useState({
+    imei: "", brand: "", model: "", color: "", storage: "", purchase_date: "",
+  });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleRegister = async () => {
-    if (!brand.trim() || !model.trim()) {
-      Alert.alert('Error', 'Brand and model are required');
+  const update = (key: string, value: string) => setForm((p) => ({ ...p, [key]: value }));
+
+  const handleSubmit = async () => {
+    if (!form.imei.trim() || !form.brand.trim() || !form.model.trim()) {
+      setError("IMEI, Brand, and Model are required.");
       return;
     }
-
     setLoading(true);
+    setError(null);
     try {
-      await api.post('/device-management/register', {
-        brand: brand.trim(),
-        model: model.trim(),
-        imei: imei.trim() || undefined,
-        serial_number: serialNumber.trim() || undefined,
-        type: type.trim() || undefined,
-        color: color.trim() || undefined,
-        year: year ? parseInt(year) : undefined,
-      });
-      Alert.alert('Success', 'Device registered successfully', [
-        { text: 'OK', onPress: () => router.back() },
+      await api.post("/api/device-management", form);
+      Alert.alert("Success", "Device registered successfully.", [
+        { text: "OK", onPress: () => router.back() },
       ]);
-    } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to register device');
+    } catch (e: any) {
+      setError(e?.message || "Failed to register device.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#f9fafb' }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView style={{ flex: 1 }}>
-        <View style={{ padding: 24, paddingTop: 60, backgroundColor: '#059669' }}>
-          <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ color: '#fff', fontSize: 16 }}>← Back</Text>
-          </TouchableOpacity>
-          <Text style={{ fontSize: 22, fontWeight: '700', color: '#fff', marginTop: 12 }}>
-            Register Device
-          </Text>
-        </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
+      <ScreenHeader title="Register Device" onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={{ padding: spacing[4] }} keyboardShouldPersistTaps="handled">
+        <View style={{ backgroundColor: isDark ? colors.gray[800] : "#fff", borderRadius: borderRadius.xl, padding: spacing[6] }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginBottom: spacing[1] }}>IMEI *</Text>
+          <Input
+            placeholder="Enter device IMEI"
+            value={form.imei}
+            onChangeText={(v) => update("imei", v)}
+            keyboardType="number-pad"
+            maxLength={15}
+            icon="phone-portrait-outline"
+          />
 
-        <View style={{ padding: 16 }}>
-          <View style={{ marginBottom: 16 }}>
-            <Text style={labelStyle}>Brand *</Text>
-            <TextInput style={inputStyle} placeholder="e.g. Samsung, Apple" value={brand} onChangeText={setBrand} />
-          </View>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginBottom: spacing[1], marginTop: spacing[4] }}>Brand *</Text>
+          <Input
+            placeholder="e.g. Samsung, Apple"
+            value={form.brand}
+            onChangeText={(v) => update("brand", v)}
+            icon="business-outline"
+          />
 
-          <View style={{ marginBottom: 16 }}>
-            <Text style={labelStyle}>Model *</Text>
-            <TextInput style={inputStyle} placeholder="e.g. Galaxy S24, iPhone 16" value={model} onChangeText={setModel} />
-          </View>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginBottom: spacing[1], marginTop: spacing[4] }}>Model *</Text>
+          <Input
+            placeholder="e.g. Galaxy S24, iPhone 16"
+            value={form.model}
+            onChangeText={(v) => update("model", v)}
+            icon="cube-outline"
+          />
 
-          <View style={{ marginBottom: 16 }}>
-            <Text style={labelStyle}>IMEI</Text>
-            <TextInput style={inputStyle} placeholder="15-digit IMEI number" value={imei} onChangeText={setImei} keyboardType="number-pad" />
-          </View>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginBottom: spacing[1], marginTop: spacing[4] }}>Color</Text>
+          <Input
+            placeholder="e.g. Phantom Black"
+            value={form.color}
+            onChangeText={(v) => update("color", v)}
+            icon="color-palette-outline"
+          />
 
-          <View style={{ marginBottom: 16 }}>
-            <Text style={labelStyle}>Serial Number</Text>
-            <TextInput style={inputStyle} placeholder="Device serial number" value={serialNumber} onChangeText={setSerialNumber} />
-          </View>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginBottom: spacing[1], marginTop: spacing[4] }}>Storage</Text>
+          <Input
+            placeholder="e.g. 256GB"
+            value={form.storage}
+            onChangeText={(v) => update("storage", v)}
+            icon="server-outline"
+          />
 
-          <View style={{ marginBottom: 16 }}>
-            <Text style={labelStyle}>Device Type</Text>
-            <TextInput style={inputStyle} placeholder="e.g. Smartphone, Laptop, Tablet" value={type} onChangeText={setType} />
-          </View>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: "600", color: colors.gray[700], marginBottom: spacing[1], marginTop: spacing[4] }}>Purchase Date</Text>
+          <Input
+            placeholder="YYYY-MM-DD"
+            value={form.purchase_date}
+            onChangeText={(v) => update("purchase_date", v)}
+            icon="calendar-outline"
+          />
 
-          <View style={{ marginBottom: 16 }}>
-            <Text style={labelStyle}>Color</Text>
-            <TextInput style={inputStyle} placeholder="e.g. Black, Silver" value={color} onChangeText={setColor} />
-          </View>
-
-          <View style={{ marginBottom: 24 }}>
-            <Text style={labelStyle}>Year</Text>
-            <TextInput style={inputStyle} placeholder="e.g. 2024" value={year} onChangeText={setYear} keyboardType="number-pad" />
-          </View>
+          {error && (
+            <View style={{ marginTop: spacing[4], padding: spacing[3], backgroundColor: "#FEF2F2", borderRadius: borderRadius.lg, borderLeftWidth: 3, borderLeftColor: themeColors.red }}>
+              <Text style={{ color: themeColors.red, fontSize: fontSize.sm }}>{error}</Text>
+            </View>
+          )}
 
           <TouchableOpacity
-            onPress={handleRegister}
-            disabled={loading}
+            onPress={handleSubmit}
+            disabled={loading || !form.imei.trim() || !form.brand.trim() || !form.model.trim()}
             style={{
-              backgroundColor: '#059669',
-              padding: 16,
-              borderRadius: 10,
-              alignItems: 'center',
-              opacity: loading ? 0.7 : 1,
+              backgroundColor: loading || !form.imei.trim() || !form.brand.trim() || !form.model.trim() ? colors.gray[300] : colors.primary[600],
+              borderRadius: borderRadius.lg, height: 48, justifyContent: "center", alignItems: "center",
+              marginTop: spacing[6], flexDirection: "row", gap: spacing[2],
             }}
           >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Register Device</Text>
-            )}
+            {loading ? <ActivityIndicator color="#fff" /> : <Ionicons name="save-outline" size={20} color="#fff" />}
+            <Text style={{ color: "#fff", fontSize: fontSize.base, fontWeight: "600" }}>
+              {loading ? "Saving..." : "Register Device"}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
-
-const labelStyle = {
-  fontSize: 14,
-  fontWeight: '600' as const,
-  color: '#374151',
-  marginBottom: 6,
-};
-
-const inputStyle = {
-  borderWidth: 1,
-  borderColor: '#d1d5db',
-  borderRadius: 10,
-  padding: 14,
-  fontSize: 16,
-  backgroundColor: '#fff',
-};

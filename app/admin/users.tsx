@@ -1,96 +1,92 @@
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
-import { api } from '../../src/api/client';
-import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Badge } from '../../src/components/Badge';
-import { EmptyState } from '../../src/components/EmptyState';
-import { colors, fontSize } from '../../src/constants/theme';
-import { User } from '../../src/types';
+import { useState, useCallback } from "react";
+import { View, Text, FlatList, TouchableOpacity, RefreshControl, TextInput } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter, useFocusEffect } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import api from "../../src/api/client";
+import { Card, Badge, EmptyState, LoadingScreen } from "../../src/components";
+import { spacing, fontSize, borderRadius } from "../../src/constants/theme";
+import { useTheme } from "../../src/contexts/ThemeContext";
+import type { User } from "../../src/types";
 
-export default function AdminUserManagementScreen() {
+export default function UserManagementScreen() {
+  const { colors, isDark } = useTheme();
+  const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
-      const res = await api.get<{ users: User[] }>('/admin-dashboard/users');
-      setUsers(res.users || []);
-    } catch {
-      setUsers([]);
+      setError(null);
+      const data = await api.get<User[]>("/api/user-management/users");
+      setUsers(Array.isArray(data) ? data : []);
+    } catch (e: any) {
+      setError(e?.message || "Failed to load users.");
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, []);
 
-  const handleRoleChange = (userId: string, newRole: string) => {
-    Alert.alert('Change Role', `Set user to ${newRole}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Confirm',
-        onPress: async () => {
-          try {
-            await api.put(`/admin-portal/users/${userId}/role`, { role: newRole });
-            fetchUsers();
-          } catch (err: any) {
-            Alert.alert('Error', err.message);
-          }
-        },
-      },
-    ]);
-  };
+  useFocusEffect(useCallback(() => { setLoading(true); fetchUsers(); }, [fetchUsers]));
+  const onRefresh = () => { setRefreshing(true); fetchUsers(); };
 
-  const roleColors: Record<string, string> = {
-    admin: colors.red[500],
-    lea: colors.blue[500],
-    business: colors.purple[500],
-    user: colors.primary[500],
-  };
+  const filtered = users.filter(
+    (u) => u.name?.toLowerCase().includes(search.toLowerCase()) || u.email?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  if (loading && !refreshing) return <LoadingScreen />;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
-      <ScreenHeader title="User Management" subtitle={`${users.length} user(s)`} />
-      <View style={{ padding: 16 }}>
-        {loading ? (
-          <ActivityIndicator size="large" color={colors.primary[600]} style={{ marginTop: 40 }} />
-        ) : users.length === 0 ? (
-          <EmptyState icon="👥" title="No users" description="No users registered yet" />
-        ) : (
-          users.map((u) => (
-            <TouchableOpacity
-              key={u.id}
-              onPress={() => {
-                Alert.alert('Change Role', `Current role: ${u.role}\n\nSelect new role:`, [
-                  { text: 'Admin', onPress: () => handleRoleChange(u.id, 'admin') },
-                  { text: 'LEA', onPress: () => handleRoleChange(u.id, 'lea') },
-                  { text: 'Business', onPress: () => handleRoleChange(u.id, 'business') },
-                  { text: 'User', onPress: () => handleRoleChange(u.id, 'user') },
-                  { text: 'Cancel', style: 'cancel' },
-                ]);
-              }}
-              style={{
-                backgroundColor: colors.white,
-                padding: 14,
-                borderRadius: 12,
-                marginBottom: 8,
-                borderWidth: 1,
-                borderColor: colors.gray[200],
-              }}
-            >
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: '600', color: colors.gray[800] }}>{u.name}</Text>
-                  <Text style={{ fontSize: fontSize.sm, color: colors.gray[400] }}>{u.email}</Text>
-                </View>
-                <Badge label={u.role} color={roleColors[u.role] || colors.gray[500]} />
-              </View>
-            </TouchableOpacity>
-          ))
-        )}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
+      <View style={{ backgroundColor: colors.primary[600], padding: spacing[6] }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}>
+          <TouchableOpacity onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: "#fff", flex: 1 }}>User Management</Text>
+          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: fontSize.sm }}>{users.length}</Text>
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.2)", borderRadius: borderRadius.lg, paddingHorizontal: spacing[4], height: 40, marginTop: spacing[4] }}>
+          <Ionicons name="search" size={18} color="rgba(255,255,255,0.7)" />
+          <TextInput style={{ flex: 1, marginLeft: spacing[3], fontSize: fontSize.sm, color: "#fff" }}
+            placeholder="Search users..." placeholderTextColor="rgba(255,255,255,0.5)" value={search} onChangeText={setSearch} />
+        </View>
       </View>
-    </ScrollView>
+
+      {error && !refreshing ? (
+        <EmptyState icon="alert-circle-outline" title="Error" message={error} actionLabel="Retry" onAction={() => { setLoading(true); fetchUsers(); }} />
+      ) : filtered.length === 0 ? (
+        <EmptyState icon="people-outline" title={search ? "No results" : "No users"} message={search ? "Try a different search" : "No users registered"} />
+      ) : (
+        <FlatList
+          data={filtered}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={{ padding: spacing[4], paddingBottom: spacing[8] }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary[600]} />}
+          renderItem={({ item }) => (
+            <Card style={{ marginBottom: spacing[3] }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary[600] + "15", justifyContent: "center", alignItems: "center" }}>
+                  <Ionicons name="person" size={22} color={colors.primary[600]} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: fontSize.base, fontWeight: "600", color: colors.gray[900] }}>{item.name}</Text>
+                  <Text style={{ fontSize: fontSize.xs, color: colors.gray[500] }}>{item.email}</Text>
+                  <View style={{ flexDirection: "row", gap: spacing[2], marginTop: spacing[1] }}>
+                    <Badge variant={item.role === "admin" ? "error" : item.role === "lea" ? "warning" : "success"}>
+                      {item.role || "user"}
+                    </Badge>
+                  </View>
+                </View>
+              </View>
+            </Card>
+          )}
+        />
+      )}
+    </SafeAreaView>
   );
 }

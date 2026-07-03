@@ -1,47 +1,89 @@
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { router, Redirect } from 'expo-router';
-import { useAuth } from '../../src/contexts/AuthContext';
-import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { colors, fontSize } from '../../src/constants/theme';
+import { useState, useCallback } from "react";
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter, useFocusEffect } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import api from "../../src/api/client";
+import { Card, Badge, LoadingScreen, EmptyState } from "../../src/components";
+import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
+import { useTheme } from "../../src/contexts/ThemeContext";
+
+interface BusinessData {
+  total_devices_sold: number;
+  total_revenue: number;
+  pending_orders: number;
+  verified_devices: number;
+}
 
 export default function BusinessDashboardScreen() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
+  const [data, setData] = useState<BusinessData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  if (user?.role !== 'business' && user?.role !== 'admin') return <Redirect href="/(tabs)/dashboard" />;
+  const fetchData = useCallback(async () => {
+    try {
+      const res = await api.get<BusinessData>("/api/business/dashboard");
+      setData(res);
+    } catch (_) {} finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
-  const links = [
-    { title: 'My Listings', route: '/business/listings', icon: '🏪' },
-    { title: 'Create Listing', route: '/marketplace/create', icon: '➕' },
-    { title: 'Seller Orders', route: '/business/seller-orders', icon: '📦' },
-    { title: 'Buyer Orders', route: '/business/buyer-orders', icon: '🛒' },
-    { title: 'Payout Settings', route: '/business/payout-settings', icon: '💵' },
-    { title: 'Payout Settings', route: '/business/payout-settings', icon: '⚙️' },
-  ];
+  useFocusEffect(useCallback(() => { setLoading(true); fetchData(); }, [fetchData]));
+  const onRefresh = () => { setRefreshing(true); fetchData(); };
+
+  if (loading) return <LoadingScreen />;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
-      <ScreenHeader title="Business Dashboard" subtitle={user?.email} />
-      <View style={{ padding: 16 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {links.map((link) => (
-            <TouchableOpacity
-              key={link.route}
-              onPress={() => router.push(link.route as any)}
-              style={{
-                width: '47%',
-                backgroundColor: colors.white,
-                padding: 20,
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: colors.gray[200],
-              }}
-            >
-              <Text style={{ fontSize: 28, marginBottom: 8 }}>{link.icon}</Text>
-              <Text style={{ fontSize: fontSize.md, fontWeight: '600', color: colors.gray[800] }}>{link.title}</Text>
-            </TouchableOpacity>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
+      <View style={{ backgroundColor: colors.primary[600], padding: spacing[6] }}>
+        <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: "#fff" }}>Business Portal</Text>
+        <Text style={{ fontSize: fontSize.base, color: "rgba(255,255,255,0.8)", marginTop: spacing[1] }}>Device sales & inventory</Text>
+      </View>
+      <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary[600]} />}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing[3], padding: spacing[4] }}>
+          {[
+            { label: "Devices Sold", value: data?.total_devices_sold ?? 0, icon: "checkmark-done-outline", color: themeColors.green },
+            { label: "Revenue", value: data?.total_revenue ? `GH₵${data.total_revenue}` : "GH₵0", icon: "cash-outline", color: themeColors.green },
+            { label: "Pending Orders", value: data?.pending_orders ?? 0, icon: "time-outline", color: themeColors.yellow },
+            { label: "Verified Devices", value: data?.verified_devices ?? 0, icon: "shield-checkmark-outline", color: themeColors.blue },
+          ].map((card) => (
+            <View key={card.label} style={{ flex: 1, minWidth: "45%", backgroundColor: isDark ? colors.gray[800] : "#fff", borderRadius: borderRadius.xl, padding: spacing[4] }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}>
+                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: card.color + "15", justifyContent: "center", alignItems: "center" }}>
+                  <Ionicons name={card.icon as any} size={22} color={card.color} />
+                </View>
+                <View>
+                  <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: colors.gray[900] }}>{card.value}</Text>
+                  <Text style={{ fontSize: fontSize.xs, color: colors.gray[500] }}>{card.label}</Text>
+                </View>
+              </View>
+            </View>
           ))}
         </View>
-      </View>
-    </ScrollView>
+
+        <View style={{ padding: spacing[4] }}>
+          <Text style={{ fontSize: fontSize.lg, fontWeight: "600", color: colors.gray[800], marginBottom: spacing[4] }}>Management</Text>
+          <View style={{ backgroundColor: isDark ? colors.gray[800] : "#fff", borderRadius: borderRadius.xl, overflow: "hidden" }}>
+            {[
+              { label: "Inventory", icon: "cube-outline", route: "/admin/devices/index" },
+              { label: "Marketplace", icon: "storefront-outline", route: "/(tabs)/marketplace" },
+              { label: "Analytics", icon: "bar-chart-outline", route: "/admin/analytics" },
+            ].map((link, idx) => (
+              <TouchableOpacity key={link.label} onPress={() => router.push(link.route)} style={{ flexDirection: "row", alignItems: "center", padding: spacing[4], borderBottomWidth: idx < 2 ? 1 : 0, borderBottomColor: colors.gray[100] }}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primary[600] + "15", justifyContent: "center", alignItems: "center" }}>
+                  <Ionicons name={link.icon as any} size={20} color={colors.primary[600]} />
+                </View>
+                <Text style={{ flex: 1, marginLeft: spacing[3], fontSize: fontSize.base, fontWeight: "500", color: colors.gray[800] }}>{link.label}</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.gray[400]} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

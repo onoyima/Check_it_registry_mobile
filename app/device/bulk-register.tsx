@@ -5,9 +5,11 @@ import { api } from '../../src/api/client';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
-import { colors, fontSize } from '../../src/constants/theme';
+import { fontSize } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function BulkDeviceRegistrationScreen() {
+  const { colors, isDark } = useTheme();
   const [csvData, setCsvData] = useState('');
   const [loading, setLoading] = useState(false);
 

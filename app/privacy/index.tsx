@@ -1,9 +1,11 @@
 import { ScrollView, Text } from 'react-native';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Card } from '../../src/components/Card';
-import { colors, fontSize, spacing } from '../../src/constants/theme';
+import { fontSize, spacing } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function PrivacyPolicyScreen() {
+  const { colors, isDark } = useTheme();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
       <ScreenHeader title="Privacy Policy" />

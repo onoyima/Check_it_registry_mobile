@@ -3,9 +3,10 @@ import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import { api } from '../../src/api/client';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { EmptyState } from '../../src/components/EmptyState';
-import { colors } from '../../src/constants/theme';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function LEAAlertsScreen() {
+  const { colors, isDark } = useTheme();
   const [alerts, setAlerts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
