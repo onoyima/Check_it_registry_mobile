@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../src/api/client';
 import { Button } from '../../src/components/Button';
 import { LoadingScreen } from '../../src/components/LoadingScreen';
@@ -35,7 +36,11 @@ export default function EmailVerificationScreen() {
   if (status === 'loading') return <LoadingScreen message="Verifying your email..." />;
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.white, padding: spacing['2xl'] }}>
+    <View style={{ flex: 1, backgroundColor: colors.white }}>
+      <TouchableOpacity onPress={() => router.back()} style={{ position: 'absolute', top: spacing[6], left: spacing[6], width: 40, height: 40, borderRadius: 20, backgroundColor: colors.gray[100], justifyContent: 'center', alignItems: 'center', zIndex: 10 }}>
+        <Ionicons name="arrow-back" size={22} color={colors.gray[600]} />
+      </TouchableOpacity>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing['2xl'] }}>
       <Image
         source={require('../../assets/logo.png')}
         style={{ width: 64, height: 64, marginBottom: spacing['2xl'] }}
@@ -49,6 +54,7 @@ export default function EmailVerificationScreen() {
         {message}
       </Text>
       <Button title="Continue to Login" onPress={() => router.replace('/(auth)/login')} />
+      </View>
     </View>
   );
 }

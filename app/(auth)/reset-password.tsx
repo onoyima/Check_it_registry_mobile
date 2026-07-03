@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { View, Text, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, Alert, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../src/api/client';
 import { Button } from '../../src/components/Button';
 import { Input } from '../../src/components/Input';
-import { fontSize } from '../../src/constants/theme';
+import { fontSize, spacing } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function PasswordResetScreen() {
@@ -37,6 +38,9 @@ export default function PasswordResetScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.white }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <TouchableOpacity onPress={() => router.back()} style={{ position: 'absolute', top: spacing[6], left: spacing[6], width: 40, height: 40, borderRadius: 20, backgroundColor: colors.gray[100], justifyContent: 'center', alignItems: 'center', zIndex: 10 }}>
+        <Ionicons name="arrow-back" size={22} color={colors.gray[600]} />
+      </TouchableOpacity>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
         <Text style={{ fontSize: fontSize['4xl'], fontWeight: '700', color: colors.primary[600], textAlign: 'center' }}>
           Check It

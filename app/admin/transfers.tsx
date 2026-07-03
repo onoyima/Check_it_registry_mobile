@@ -9,6 +9,7 @@ import { statusColors, fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function AdminTransferHistoryScreen() {
+  const { colors, isDark } = useTheme();
   const [transfers, setTransfers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 

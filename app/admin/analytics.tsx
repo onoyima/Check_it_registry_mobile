@@ -9,6 +9,15 @@ import { LoadingScreen } from "../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
 import { useTheme } from "../../src/contexts/ThemeContext";
 
+interface AnalyticsData {
+  total_users: number;
+  total_devices: number;
+  total_reports: number;
+  total_transactions: number;
+  report_by_type: { type: string; count: number }[];
+  devices_by_status: { status: string; count: number }[];
+}
+
 export default function AnalyticsScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();

@@ -94,11 +94,31 @@ export const darkColors: DarkColorOverrides = {
     800: '#a7f3d0',
     900: '#d1fae5',
   },
-  red: '#ef4444',
-  green: '#22c55e',
-  blue: '#60a5fa',
-  yellow: '#fbbf24',
-  purple: '#a78bfa',
+  red: {
+    50: '#450a0a',
+    100: '#7f1d1d',
+    500: '#ef4444',
+    600: '#f87171',
+  },
+  green: {
+    50: '#052e16',
+    500: '#22c55e',
+    600: '#4ade80',
+  },
+  blue: {
+    50: '#172554',
+    500: '#60a5fa',
+    600: '#93c5fd',
+  },
+  yellow: {
+    50: '#451a03',
+    500: '#fbbf24',
+    600: '#fcd34d',
+  },
+  purple: {
+    500: '#a78bfa',
+    600: '#c4b5fd',
+  },
 };
 
 export const spacing = {

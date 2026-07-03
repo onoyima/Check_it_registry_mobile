@@ -49,7 +49,12 @@ export default function LEADashboardScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
       <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColors.blue} />}>
         <View style={{ backgroundColor: themeColors.blue, padding: spacing[6] }}>
-          <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: "#fff" }}>LEA Dashboard</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+            <TouchableOpacity onPress={() => router.back()} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' }}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
+            </TouchableOpacity>
+            <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: "#fff" }}>LEA Dashboard</Text>
+          </View>
           <Text style={{ fontSize: fontSize.base, color: "rgba(255,255,255,0.8)", marginTop: spacing[1] }}>
             Law enforcement operations
           </Text>

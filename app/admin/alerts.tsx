@@ -8,6 +8,7 @@ import { statusColors, fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function AdminAlertsScreen() {
+  const { colors, isDark } = useTheme();
   const [alerts, setAlerts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 

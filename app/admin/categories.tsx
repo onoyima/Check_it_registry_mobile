@@ -9,6 +9,7 @@ import { fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function AdminDeviceCategoriesScreen() {
+  const { colors, isDark } = useTheme();
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 

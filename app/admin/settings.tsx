@@ -9,6 +9,7 @@ import { fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function AdminSystemSettingsScreen() {
+  const { colors, isDark } = useTheme();
   const [settings, setSettings] = useState<any>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

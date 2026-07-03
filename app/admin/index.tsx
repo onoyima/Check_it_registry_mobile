@@ -8,6 +8,15 @@ import { LoadingScreen } from "../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
 import { useTheme } from "../../src/contexts/ThemeContext";
 
+interface AdminStats {
+  total_users: number;
+  total_devices: number;
+  total_reports: number;
+  pending_reports: number;
+  total_listings: number;
+  total_transactions: number;
+}
+
 export default function AdminDashboardScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -44,7 +53,12 @@ export default function AdminDashboardScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.gray[50] }}>
       <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary[600]} />}>
         <View style={{ backgroundColor: colors.primary[600], padding: spacing[6] }}>
-          <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: "#fff" }}>Admin Dashboard</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+            <TouchableOpacity onPress={() => router.back()} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' }}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
+            </TouchableOpacity>
+            <Text style={{ fontSize: fontSize["2xl"], fontWeight: "700", color: "#fff" }}>Admin Dashboard</Text>
+          </View>
           <Text style={{ fontSize: fontSize.base, color: "rgba(255,255,255,0.8)", marginTop: spacing[1] }}>System overview</Text>
         </View>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing[3], padding: spacing[4] }}>

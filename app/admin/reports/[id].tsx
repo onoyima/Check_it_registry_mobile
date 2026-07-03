@@ -5,9 +5,11 @@ import { api } from '../../../src/api/client';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { Card, CardRow } from '../../../src/components/Card';
 import { Button } from '../../../src/components/Button';
-import { colors, statusColors, fontSize, spacing } from '../../../src/constants/theme';
+import { statusColors, fontSize, spacing } from '../../../src/constants/theme';
+import { useTheme } from '../../../src/contexts/ThemeContext';
 
 export default function AdminReportDetailScreen() {
+  const { colors, isDark } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [report, setReport] = useState<any>(null);
   const [loading, setLoading] = useState(true);

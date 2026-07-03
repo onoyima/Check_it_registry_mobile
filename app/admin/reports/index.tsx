@@ -5,10 +5,12 @@ import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import api from "../../../src/api/client";
 import { Card, Badge, EmptyState, LoadingScreen } from "../../../src/components";
-import { colors, spacing, fontSize, borderRadius, themeColors } from "../../../src/constants/theme";
+import { spacing, fontSize, borderRadius, themeColors } from "../../../src/constants/theme";
+import { useTheme } from "../../../src/contexts/ThemeContext";
 import type { Report } from "../../../src/types";
 
 export default function AdminReportsScreen() {
+  const { colors, isDark } = useTheme();
   const router = useRouter();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);

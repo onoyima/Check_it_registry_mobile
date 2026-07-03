@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
-import { colors, fontSize, spacing } from '../constants/theme';
+import { fontSize, spacing } from '../constants/theme';
 
 interface ScreenHeaderProps {
   title: string;
@@ -14,7 +14,7 @@ interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, subtitle, showBack = true, onBack, rightAction, dark }: ScreenHeaderProps) {
-  const { isDark } = useTheme();
+  const { colors, isDark } = useTheme();
   const bgColor = dark ? colors.primary[800] : colors.primary[600];
   const handleBack = onBack || (() => router.back());
 

@@ -7,6 +7,7 @@ import { fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
 
 export default function AdminLEAManagementScreen() {
+  const { colors, isDark } = useTheme();
   const [agencies, setAgencies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 

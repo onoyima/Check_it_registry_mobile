@@ -6,10 +6,12 @@ import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { Card, CardRow } from '../../../src/components/Card';
 import { Badge } from '../../../src/components/Badge';
 import { Button } from '../../../src/components/Button';
-import { colors, statusColors, fontSize, spacing } from '../../../src/constants/theme';
+import { statusColors, fontSize, spacing } from '../../../src/constants/theme';
+import { useTheme } from '../../../src/contexts/ThemeContext';
 import { Device } from '../../../src/types';
 
 export default function AdminDeviceDetailScreen() {
+  const { colors, isDark } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [device, setDevice] = useState<Device | null>(null);
   const [loading, setLoading] = useState(true);

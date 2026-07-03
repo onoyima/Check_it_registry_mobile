@@ -47,7 +47,12 @@ export default function ReportsScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: bgColor }}>
       <View style={{ backgroundColor: colors.primary[600], paddingHorizontal: spacing[6], paddingTop: spacing[6], paddingBottom: spacing[6] }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ fontSize: fontSize['2xl'], fontWeight: '700', color: '#fff' }}>Reports</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+            <TouchableOpacity onPress={() => router.back()} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' }}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
+            </TouchableOpacity>
+            <Text style={{ fontSize: fontSize['2xl'], fontWeight: '700', color: '#fff' }}>Reports</Text>
+          </View>
           <TouchableOpacity onPress={() => router.push('/reports/create')} style={{ backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: borderRadius.lg, padding: spacing[2] }}>
             <Ionicons name="add" size={24} color="#fff" />
           </TouchableOpacity>
