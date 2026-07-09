@@ -18,6 +18,9 @@ export default function MoreScreen() {
     { title: 'Device Transfer', route: '/transfer', icon: 'swap-horizontal-outline' },
     { title: 'Bulk Upload', route: '/device/bulk-register', icon: 'cloud-upload-outline' },
     { title: 'My Reports', route: '/reports', icon: 'document-text-outline' },
+    { title: 'NIN Verification', route: '/verify-nin', icon: 'id-card-outline' },
+    { title: 'Business Verification', route: '/verify-cac', icon: 'business-outline' },
+    { title: 'Device Recovery', route: '/device-recovery', icon: 'shield-checkmark-outline' },
     { title: 'Transaction History', route: '/payment/transactions', icon: 'card-outline' },
     {
       title: 'Cart',

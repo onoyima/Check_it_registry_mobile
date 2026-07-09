@@ -75,6 +75,12 @@ function RootLayoutContent() {
             <Stack.Screen name="admin/transfers" />
             <Stack.Screen name="admin/lea" />
             <Stack.Screen name="admin/marketplace" />
+            <Stack.Screen name="admin/revenue" />
+            <Stack.Screen name="admin/fraud-alerts" />
+            <Stack.Screen name="verify-nin" />
+            <Stack.Screen name="verify-cac" />
+            <Stack.Screen name="mfa-challenge" />
+            <Stack.Screen name="device-recovery" />
             <Stack.Screen name="lea/index" />
             <Stack.Screen name="lea/cases/index" />
             <Stack.Screen name="lea/cases/[id]" />

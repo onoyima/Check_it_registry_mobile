@@ -33,6 +33,30 @@ export default function DeviceDetailScreen() {
 
   useFocusEffect(useCallback(() => { fetchDevice(); }, [fetchDevice]));
 
+  const handleRelease = () => {
+    Alert.alert(
+      "Release Device",
+      `Release "${device?.brand} ${device?.model}" from your account?\n\nIt will be available for a new owner to register. This cannot be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Release",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await api.post(`/api/device-management/${id}/release`, {});
+              Alert.alert("Released", "Device released successfully. New owner can now register it.", [
+                { text: "OK", onPress: () => router.back() }
+              ]);
+            } catch (e: any) {
+              Alert.alert("Error", e?.message || "Failed to release device.");
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleDelete = () => {
     Alert.alert("Delete Device", "Are you sure? This cannot be undone.", [
       { text: "Cancel", style: "cancel" },
@@ -132,6 +156,12 @@ export default function DeviceDetailScreen() {
             >
               <Ionicons name="flag-outline" size={18} color="#fff" />
               <Text style={{ color: "#fff", fontWeight: "600", fontSize: fontSize.sm }}>Report</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleRelease}
+              style={{ backgroundColor: isDark ? colors.gray[700] : '#fff', borderRadius: borderRadius.lg, padding: spacing[3], borderWidth: 1, borderColor: themeColors.yellow, justifyContent: "center", alignItems: "center" }}
+            >
+              <Ionicons name="log-out-outline" size={18} color={themeColors.yellow} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleDelete}

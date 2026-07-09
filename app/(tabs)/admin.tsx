@@ -14,6 +14,8 @@ export default function AdminTabScreen() {
     { label: "Manage Devices", icon: "phone-portrait-outline", route: "/admin/devices/index" },
     { label: "User Management", icon: "people-outline", route: "/admin/users" },
     { label: "Reports", icon: "flag-outline", route: "/admin/reports/index" },
+    { label: "Revenue Settings", icon: "cash-outline", route: "/admin/revenue" },
+    { label: "Fraud Alerts", icon: "warning-outline", route: "/admin/fraud-alerts" },
     { label: "Analytics", icon: "bar-chart-outline", route: "/admin/analytics" },
     { label: "Audit Trail", icon: "document-text-outline", route: "/admin/audit-trail" },
     { label: "System Settings", icon: "settings-outline", route: "/admin/system" },
