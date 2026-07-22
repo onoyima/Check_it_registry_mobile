@@ -84,7 +84,7 @@ export default function HomeScreen() {
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing[6] }}>
         <Image source={require('../assets/logo.png')} style={{ width: 120, height: 120, marginTop: spacing[4] }} resizeMode="contain" />
         <Text style={{ fontSize: fontSize['2xl'], fontWeight: '700', color: '#fff', textAlign: 'center' }}>
-          Check It Registry
+          Prove Ownership
         </Text>
         <Text style={{ fontSize: fontSize.base, color: 'rgba(255,255,255,0.8)', marginTop: spacing[2], textAlign: 'center', marginBottom: spacing[8] }}>
           Verify the status of any device

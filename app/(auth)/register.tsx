@@ -16,6 +16,7 @@ export default function RegisterScreen() {
   const [form, setForm] = useState({
     name: '', email: '', phone: '', password: '', confirmPassword: '',
   });
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +31,10 @@ export default function RegisterScreen() {
   const handleRegister = async () => {
     const { name, email, phone, password, confirmPassword } = form;
     if (!name.trim() || !email.trim() || !password) return;
+    if (!acceptTerms) {
+      setError('You must accept the Terms of Service and Privacy Policy.');
+      return;
+    }
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
@@ -65,7 +70,7 @@ export default function RegisterScreen() {
             <View style={{ alignItems: 'center', marginBottom: spacing[6] }}>
               <Image source={require('../../assets/logo.png')} style={{ width: 96, height: 96 }} resizeMode="contain" />
               <Text style={{ fontSize: fontSize['2xl'], fontWeight: '700', color: '#fff', marginTop: spacing[3] }}>Create Account</Text>
-              <Text style={{ fontSize: fontSize.base, color: 'rgba(255,255,255,0.8)', marginTop: spacing[1] }}>Join the Check It Registry</Text>
+              <Text style={{ fontSize: fontSize.base, color: 'rgba(255,255,255,0.8)', marginTop: spacing[1] }}>Join the Prove Ownership</Text>
             </View>
 
             <View style={{ backgroundColor: colors.white, borderRadius: borderRadius.xl, padding: spacing[6] }}>
@@ -112,6 +117,19 @@ export default function RegisterScreen() {
                   value={form.confirmPassword} onChangeText={(v) => updateField('confirmPassword', v)} secureTextEntry={!showPassword} />
               </View>
 
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing[4], backgroundColor: colors.gray[50], borderRadius: borderRadius.lg, padding: spacing[3] }}>
+                <TouchableOpacity onPress={() => setAcceptTerms(!acceptTerms)} style={{ marginRight: spacing[3], marginTop: 2 }}>
+                  <Ionicons name={acceptTerms ? 'checkbox' : 'square-outline'} size={22} color={acceptTerms ? colors.primary[600] : colors.gray[400]} />
+                </TouchableOpacity>
+                <Text style={{ flex: 1, fontSize: fontSize.xs, color: colors.gray[600], lineHeight: 18 }}>
+                  I have read and agree to the{' '}
+                  <Text style={{ color: colors.primary[600], fontWeight: '600' }}>Terms of Service</Text>,{' '}
+                  <Text style={{ color: colors.primary[600], fontWeight: '600' }}>Privacy Policy</Text>, and{' '}
+                  <Text style={{ color: colors.primary[600], fontWeight: '600' }}>Cookie Policy</Text>.
+                  {' '}I understand that Prove Ownership is a device registry and notification platform and does NOT guarantee device recovery.
+                </Text>
+              </View>
+
               {error && (
                 <View style={{ padding: spacing[3], backgroundColor: '#FEF2F2', borderRadius: borderRadius.lg, borderLeftWidth: 3, borderLeftColor: themeColors.red, marginBottom: spacing[3] }}>
                   <Text style={{ color: themeColors.red, fontSize: fontSize.sm }}>{error}</Text>
@@ -120,8 +138,8 @@ export default function RegisterScreen() {
 
               <TouchableOpacity
                 onPress={handleRegister}
-                disabled={loading || !form.name.trim() || !form.email.trim() || !form.password}
-                style={{ backgroundColor: loading || !form.name.trim() || !form.email.trim() || !form.password ? colors.gray[300] : colors.primary[600], borderRadius: borderRadius.lg, height: 48, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: spacing[2] }}
+                disabled={loading || !form.name.trim() || !form.email.trim() || !form.password || !acceptTerms}
+                style={{ backgroundColor: loading || !form.name.trim() || !form.email.trim() || !form.password || !acceptTerms ? colors.gray[300] : colors.primary[600], borderRadius: borderRadius.lg, height: 48, justifyContent: 'center', alignItems: 'center', flexDirection: 'row', gap: spacing[2] }}
               >
                 {loading ? <ActivityIndicator color="#fff" /> : <Ionicons name="person-add-outline" size={20} color="#fff" />}
                 <Text style={{ color: '#fff', fontSize: fontSize.base, fontWeight: '600' }}>{loading ? 'Creating account...' : 'Create Account'}</Text>

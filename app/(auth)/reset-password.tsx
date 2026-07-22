@@ -43,7 +43,7 @@ export default function PasswordResetScreen() {
       </TouchableOpacity>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
         <Text style={{ fontSize: fontSize['4xl'], fontWeight: '700', color: colors.primary[600], textAlign: 'center' }}>
-          Check It
+          Prove Ownership
         </Text>
         <Text style={{ fontSize: fontSize.lg, color: colors.gray[500], textAlign: 'center', marginTop: 8, marginBottom: 40 }}>
           {done ? 'Password updated' : 'Set new password'}
