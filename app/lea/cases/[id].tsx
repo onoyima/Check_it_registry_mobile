@@ -7,6 +7,7 @@ import api from "../../../src/api/client";
 import { Card, Badge, LoadingScreen } from "../../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../../src/constants/theme";
 import { useTheme } from "../../../src/contexts/ThemeContext";
+import { withProtectedRoute } from '../../../src/components/ProtectedRoute';
 
 interface CaseDetail {
   id: number;
@@ -20,7 +21,7 @@ interface CaseDetail {
   reporter?: { name: string; email: string; phone: string };
 }
 
-export default function LEACaseDetailScreen() {
+function LEACaseDetailScreen() {
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -123,3 +124,5 @@ export default function LEACaseDetailScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(LEACaseDetailScreen, ['lea']);

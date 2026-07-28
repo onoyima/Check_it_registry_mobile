@@ -8,8 +8,9 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useToast } from '../../src/contexts/ToastContext';
 import { spacing, fontSize, borderRadius } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function BusinessRegisterScreen() {
+function BusinessRegisterScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { refreshUser } = useAuth();
@@ -123,3 +124,5 @@ export default function BusinessRegisterScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(BusinessRegisterScreen, ['user']);

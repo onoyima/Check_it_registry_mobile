@@ -7,6 +7,7 @@ import api from "../../../src/api/client";
 import { Card, Badge, EmptyState, LoadingScreen } from "../../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../../src/constants/theme";
 import { useTheme } from "../../../src/contexts/ThemeContext";
+import { withProtectedRoute } from '../../../src/components/ProtectedRoute';
 
 interface CaseItem {
   id: number;
@@ -18,7 +19,7 @@ interface CaseItem {
   created_at: string;
 }
 
-export default function LEACasesScreen() {
+function LEACasesScreen() {
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const [cases, setCases] = useState<CaseItem[]>([]);
@@ -106,3 +107,5 @@ export default function LEACasesScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(LEACasesScreen, ['lea']);

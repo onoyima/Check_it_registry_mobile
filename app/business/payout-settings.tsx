@@ -6,8 +6,9 @@ import { Card } from '../../src/components/Card';
 import { Input } from '../../src/components/Input';
 import { Button } from '../../src/components/Button';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function PayoutSettingsScreen() {
+function PayoutSettingsScreen() {
   const { colors, isDark } = useTheme();
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -46,3 +47,5 @@ export default function PayoutSettingsScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(PayoutSettingsScreen, ['business']);

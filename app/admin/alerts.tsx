@@ -6,8 +6,9 @@ import { Badge } from '../../src/components/Badge';
 import { EmptyState } from '../../src/components/EmptyState';
 import { statusColors, fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function AdminAlertsScreen() {
+function AdminAlertsScreen() {
   const { colors, isDark } = useTheme();
   const [alerts, setAlerts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,3 +62,5 @@ export default function AdminAlertsScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(AdminAlertsScreen, ['admin']);

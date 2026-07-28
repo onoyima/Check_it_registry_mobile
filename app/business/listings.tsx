@@ -7,8 +7,9 @@ import { Badge } from '../../src/components/Badge';
 import { EmptyState } from '../../src/components/EmptyState';
 import { statusColors, fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function BusinessMyListingsScreen() {
+function BusinessMyListingsScreen() {
   const { colors, isDark } = useTheme();
   const [listings, setListings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -78,3 +79,5 @@ export default function BusinessMyListingsScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(BusinessMyListingsScreen, ['business']);

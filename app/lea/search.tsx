@@ -6,8 +6,9 @@ import { Card, CardRow } from '../../src/components/Card';
 import { Badge } from '../../src/components/Badge';
 import { statusColors, fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function LEADeviceSearchScreen() {
+function LEADeviceSearchScreen() {
   const { colors, isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -95,3 +96,5 @@ export default function LEADeviceSearchScreen() {
     </KeyboardAvoidingView>
   );
 }
+
+export default withProtectedRoute(LEADeviceSearchScreen, ['lea']);

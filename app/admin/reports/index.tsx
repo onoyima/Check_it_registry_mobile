@@ -8,8 +8,9 @@ import { Card, Badge, EmptyState, LoadingScreen } from "../../../src/components"
 import { spacing, fontSize, borderRadius, themeColors } from "../../../src/constants/theme";
 import { useTheme } from "../../../src/contexts/ThemeContext";
 import type { Report } from "../../../src/types";
+import { withProtectedRoute } from "../../../src/components/ProtectedRoute";
 
-export default function AdminReportsScreen() {
+function AdminReportsScreen() {
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const [reports, setReports] = useState<Report[]>([]);
@@ -82,3 +83,5 @@ export default function AdminReportsScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(AdminReportsScreen, ['admin']);

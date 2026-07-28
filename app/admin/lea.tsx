@@ -5,8 +5,9 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { EmptyState } from '../../src/components/EmptyState';
 import { fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function AdminLEAManagementScreen() {
+function AdminLEAManagementScreen() {
   const { colors, isDark } = useTheme();
   const [agencies, setAgencies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,3 +60,5 @@ export default function AdminLEAManagementScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(AdminLEAManagementScreen, ['admin']);

@@ -9,8 +9,9 @@ import { Button } from '../../../src/components/Button';
 import { statusColors, fontSize, spacing } from '../../../src/constants/theme';
 import { useTheme } from '../../../src/contexts/ThemeContext';
 import { Device } from '../../../src/types';
+import { withProtectedRoute } from '../../../src/components/ProtectedRoute';
 
-export default function AdminDeviceDetailScreen() {
+function AdminDeviceDetailScreen() {
   const { colors, isDark } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [device, setDevice] = useState<Device | null>(null);
@@ -57,3 +58,5 @@ export default function AdminDeviceDetailScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(AdminDeviceDetailScreen, ['admin']);

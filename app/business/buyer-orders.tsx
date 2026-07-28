@@ -7,8 +7,9 @@ import { Badge } from '../../src/components/Badge';
 import { EmptyState } from '../../src/components/EmptyState';
 import { statusColors } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function BuyerOrdersScreen() {
+function BuyerOrdersScreen() {
   const { colors, isDark } = useTheme();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,3 +53,5 @@ export default function BuyerOrdersScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(BuyerOrdersScreen, ['business']);

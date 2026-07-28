@@ -6,8 +6,9 @@ import { Card } from '../../src/components/Card';
 import { Input } from '../../src/components/Input';
 import { Button } from '../../src/components/Button';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function LEASettingsScreen() {
+function LEASettingsScreen() {
   const { colors, isDark } = useTheme();
   const [region, setRegion] = useState('');
   const [department, setDepartment] = useState('');
@@ -40,3 +41,5 @@ export default function LEASettingsScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(LEASettingsScreen, ['lea']);

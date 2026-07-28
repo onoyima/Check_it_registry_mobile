@@ -6,8 +6,9 @@ import { Card, CardRow } from '../../src/components/Card';
 import { EmptyState } from '../../src/components/EmptyState';
 import { fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function AdminAuditTrailScreen() {
+function AdminAuditTrailScreen() {
   const { colors, isDark } = useTheme();
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,3 +59,5 @@ export default function AdminAuditTrailScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(AdminAuditTrailScreen, ['admin']);

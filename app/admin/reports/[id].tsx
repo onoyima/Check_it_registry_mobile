@@ -7,8 +7,9 @@ import { Card, CardRow } from '../../../src/components/Card';
 import { Button } from '../../../src/components/Button';
 import { statusColors, fontSize, spacing } from '../../../src/constants/theme';
 import { useTheme } from '../../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../../src/components/ProtectedRoute';
 
-export default function AdminReportDetailScreen() {
+function AdminReportDetailScreen() {
   const { colors, isDark } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [report, setReport] = useState<any>(null);
@@ -52,3 +53,5 @@ export default function AdminReportDetailScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(AdminReportDetailScreen, ['admin']);

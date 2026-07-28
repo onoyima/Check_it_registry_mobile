@@ -7,8 +7,9 @@ import { Button } from '../../src/components/Button';
 import { EmptyState } from '../../src/components/EmptyState';
 import { fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function AdminDeviceCategoriesScreen() {
+function AdminDeviceCategoriesScreen() {
   const { colors, isDark } = useTheme();
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,3 +54,5 @@ export default function AdminDeviceCategoriesScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(AdminDeviceCategoriesScreen, ['admin']);

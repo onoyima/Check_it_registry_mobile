@@ -8,8 +8,9 @@ import { Card, Badge, EmptyState, LoadingScreen } from "../../src/components";
 import { spacing, fontSize, borderRadius } from "../../src/constants/theme";
 import { useTheme } from "../../src/contexts/ThemeContext";
 import type { User } from "../../src/types";
+import { withProtectedRoute } from "../../src/components/ProtectedRoute";
 
-export default function UserManagementScreen() {
+function UserManagementScreen() {
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
@@ -90,3 +91,5 @@ export default function UserManagementScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(UserManagementScreen, ['admin']);

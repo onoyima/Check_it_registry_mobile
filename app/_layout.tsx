@@ -90,6 +90,14 @@ function RootLayoutContent() {
             <Stack.Screen name="lea/search" />
             <Stack.Screen name="lea/settings" />
             <Stack.Screen name="lea/transfers" />
+            <Stack.Screen name="lea/devices/[id]" />
+            <Stack.Screen name="business/onboarding" />
+            <Stack.Screen name="business/onboardings" />
+            <Stack.Screen name="business/verification" />
+            <Stack.Screen name="device/check-report" />
+            <Stack.Screen name="marketplace/thread/[id]" />
+            <Stack.Screen name="terms/index" />
+            <Stack.Screen name="cookies/index" />
           </Stack>
         </ToastProvider>
       </CartProvider>

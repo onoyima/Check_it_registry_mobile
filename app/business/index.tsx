@@ -7,6 +7,7 @@ import api from "../../src/api/client";
 import { Card, Badge, LoadingScreen, EmptyState } from "../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
 import { useTheme } from "../../src/contexts/ThemeContext";
+import { withProtectedRoute } from "../../src/components/ProtectedRoute";
 
 interface BusinessData {
   total_devices_sold: number;
@@ -15,7 +16,7 @@ interface BusinessData {
   verified_devices: number;
 }
 
-export default function BusinessDashboardScreen() {
+function BusinessDashboardScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const [data, setData] = useState<BusinessData | null>(null);
@@ -74,9 +75,9 @@ export default function BusinessDashboardScreen() {
           <Text style={{ fontSize: fontSize.lg, fontWeight: "600", color: colors.gray[800], marginBottom: spacing[4] }}>Management</Text>
           <View style={{ backgroundColor: isDark ? colors.gray[800] : "#fff", borderRadius: borderRadius.xl, overflow: "hidden" }}>
             {[
-              { label: "Inventory", icon: "cube-outline", route: "/admin/devices/index" },
+              { label: "Inventory", icon: "cube-outline", route: "/business/listings" },
               { label: "Marketplace", icon: "storefront-outline", route: "/(tabs)/marketplace" },
-              { label: "Analytics", icon: "bar-chart-outline", route: "/admin/analytics" },
+              { label: "Orders", icon: "receipt-outline", route: "/business/seller-orders" },
             ].map((link, idx) => (
               <TouchableOpacity key={link.label} onPress={() => router.push(link.route)} style={{ flexDirection: "row", alignItems: "center", padding: spacing[4], borderBottomWidth: idx < 2 ? 1 : 0, borderBottomColor: colors.gray[100] }}>
                 <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primary[600] + "15", justifyContent: "center", alignItems: "center" }}>
@@ -92,3 +93,5 @@ export default function BusinessDashboardScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(BusinessDashboardScreen, ['business']);

@@ -8,6 +8,7 @@ import api from "../../src/api/client";
 import { LoadingScreen } from "../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
 import { useTheme } from "../../src/contexts/ThemeContext";
+import { withProtectedRoute } from "../../src/components/ProtectedRoute";
 
 interface AnalyticsData {
   total_users: number;
@@ -18,7 +19,7 @@ interface AnalyticsData {
   devices_by_status: { status: string; count: number }[];
 }
 
-export default function AnalyticsScreen() {
+function AnalyticsScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const [data, setData] = useState<AnalyticsData | null>(null);
@@ -106,3 +107,5 @@ export default function AnalyticsScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(AnalyticsScreen, ['admin']);

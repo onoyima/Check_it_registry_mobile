@@ -7,8 +7,9 @@ import { Button } from '../../src/components/Button';
 import { LoadingScreen } from '../../src/components/LoadingScreen';
 import { fontSize } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function AdminSystemSettingsScreen() {
+function AdminSystemSettingsScreen() {
   const { colors, isDark } = useTheme();
   const [settings, setSettings] = useState<any>({});
   const [loading, setLoading] = useState(true);
@@ -82,3 +83,5 @@ export default function AdminSystemSettingsScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(AdminSystemSettingsScreen, ['admin']);

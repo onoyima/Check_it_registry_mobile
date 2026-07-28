@@ -8,6 +8,7 @@ import { LoadingScreen } from '../../src/components';
 import { useToast } from '../../src/contexts/ToastContext';
 import { spacing, fontSize, borderRadius, themeColors } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
 interface FraudAlert {
   id: string;
@@ -29,7 +30,7 @@ const SEVERITY_COLORS: Record<string, string> = {
   critical: themeColors.red,
 };
 
-export default function AdminFraudAlertsScreen() {
+function AdminFraudAlertsScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { showToast } = useToast();
@@ -201,3 +202,5 @@ export default function AdminFraudAlertsScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(AdminFraudAlertsScreen, ['admin']);

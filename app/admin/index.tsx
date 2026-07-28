@@ -7,6 +7,7 @@ import api from "../../src/api/client";
 import { LoadingScreen } from "../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
 import { useTheme } from "../../src/contexts/ThemeContext";
+import { withProtectedRoute } from "../../src/components/ProtectedRoute";
 
 interface AdminStats {
   total_users: number;
@@ -17,7 +18,7 @@ interface AdminStats {
   total_transactions: number;
 }
 
-export default function AdminDashboardScreen() {
+function AdminDashboardScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const [stats, setStats] = useState<AdminStats | null>(null);
@@ -104,3 +105,5 @@ export default function AdminDashboardScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(AdminDashboardScreen, ['admin']);

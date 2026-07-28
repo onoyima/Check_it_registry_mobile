@@ -8,6 +8,7 @@ import { LoadingScreen } from '../../src/components';
 import { useToast } from '../../src/contexts/ToastContext';
 import { spacing, fontSize, borderRadius, themeColors } from '../../src/constants/theme';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
 interface FeeConfig {
   setting_key: string;
@@ -25,7 +26,7 @@ const FEE_LABELS: Record<string, string> = {
 
 const PROVIDERS = ['prembly', 'dojah', 'verifyng', 'smileid'];
 
-export default function AdminRevenueScreen() {
+function AdminRevenueScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { showToast } = useToast();
@@ -194,3 +195,5 @@ export default function AdminRevenueScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(AdminRevenueScreen, ['admin']);

@@ -4,8 +4,9 @@ import { api } from '../../src/api/client';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { EmptyState } from '../../src/components/EmptyState';
 import { useTheme } from '../../src/contexts/ThemeContext';
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
-export default function LEAAlertsScreen() {
+function LEAAlertsScreen() {
   const { colors, isDark } = useTheme();
   const [alerts, setAlerts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,3 +58,5 @@ export default function LEAAlertsScreen() {
     </ScrollView>
   );
 }
+
+export default withProtectedRoute(LEAAlertsScreen, ['lea']);

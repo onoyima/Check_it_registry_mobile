@@ -7,6 +7,7 @@ import api from "../../src/api/client";
 import { Card, Badge, LoadingScreen } from "../../src/components";
 import { themeColors, spacing, fontSize, borderRadius } from "../../src/constants/theme";
 import { useTheme } from "../../src/contexts/ThemeContext";
+import { withProtectedRoute } from '../../src/components/ProtectedRoute';
 
 interface LEADashboardData {
   active_cases: number;
@@ -16,7 +17,7 @@ interface LEADashboardData {
   recent_cases?: any[];
 }
 
-export default function LEADashboardScreen() {
+function LEADashboardScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const [data, setData] = useState<LEADashboardData | null>(null);
@@ -103,3 +104,5 @@ export default function LEADashboardScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(LEADashboardScreen, ['lea']);

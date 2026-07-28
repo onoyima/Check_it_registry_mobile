@@ -8,8 +8,9 @@ import { Card, Badge, EmptyState, LoadingScreen } from "../../../src/components"
 import { spacing, fontSize, borderRadius } from "../../../src/constants/theme";
 import { useTheme } from "../../../src/contexts/ThemeContext";
 import type { Device } from "../../../src/types";
+import { withProtectedRoute } from "../../../src/components/ProtectedRoute";
 
-export default function AdminDevicesScreen() {
+function AdminDevicesScreen() {
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const [devices, setDevices] = useState<Device[]>([]);
@@ -93,3 +94,5 @@ export default function AdminDevicesScreen() {
     </SafeAreaView>
   );
 }
+
+export default withProtectedRoute(AdminDevicesScreen, ['admin']);
