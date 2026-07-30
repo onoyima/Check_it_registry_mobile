@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, Animated }
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import api from '../src/api/client';
+import api, { getAuthToken } from '../src/api/client';
 import { useToast } from '../src/contexts/ToastContext';
 import { spacing, fontSize, borderRadius } from '../src/constants/theme';
 import { useTheme } from '../src/contexts/ThemeContext';
@@ -36,7 +36,7 @@ export default function DeviceRecoveryScreen() {
   const loadDevices = async () => {
     setLoading(true);
     try {
-      const data: any = await api.get('/device-management?status=stolen,lost');
+      const data: any = await api.get('/api/device-management?status=stolen,lost');
       const list = Array.isArray(data) ? data : data?.data || data?.devices || [];
       setDevices(list.filter((d: any) => d.status === 'stolen' || d.status === 'lost'));
     } catch {
@@ -58,7 +58,7 @@ export default function DeviceRecoveryScreen() {
       const payload = { deviceId: selectedDevice.id, servicePackage: 'standard' };
       const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3006/api'}/recovery-services/create`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await api.get('')}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getAuthToken()}` },
         body: JSON.stringify(payload),
       });
       if (res.status === 402) {

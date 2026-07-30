@@ -17,7 +17,7 @@ function LEASettingsScreen() {
   const handleSave = async () => {
     setLoading(true);
     try {
-      await api.put('/lea-portal/settings', { region, department });
+      await api.put('/api/lea-portal/settings', { region, department });
       Alert.alert('Saved', 'Settings updated');
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Failed to save');

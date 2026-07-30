@@ -27,7 +27,7 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     setError(null);
     try {
-      await api.post("/api/auth/forgot-password", { email: email.trim() });
+      await api.post("/api/auth/request-password-reset", { email: email.trim() });
       setSent(true);
     } catch (e: any) {
       setError(e?.message || "Failed to send reset email.");

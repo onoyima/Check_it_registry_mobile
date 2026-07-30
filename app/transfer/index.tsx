@@ -10,6 +10,7 @@ import { useTheme } from "../../src/contexts/ThemeContext";
 
 interface TransferRequest {
   id: number;
+  transfer_code?: string;
   device_id: number;
   from_user_id: number;
   to_user_id: number;
@@ -32,7 +33,7 @@ export default function TransferScreen() {
   const fetchTransfers = useCallback(async () => {
     try {
       setError(null);
-      const data = await api.get<TransferRequest[]>(`/api/device-transfer?direction=${tab}`);
+      const data = await api.get<TransferRequest[]>(`/api/device-transfer/my-transfers?type=${tab}`);
       setTransfers(Array.isArray(data) ? data : []);
     } catch (e: any) {
       setError(e?.message || "Failed to load transfers.");
@@ -46,9 +47,9 @@ export default function TransferScreen() {
 
   const onRefresh = () => { setRefreshing(true); fetchTransfers(); };
 
-  const handleAction = async (id: number, action: "approved" | "rejected") => {
+  const handleAction = async (item: TransferRequest, action: "approved" | "rejected") => {
     try {
-      await api.patch(`/api/device-transfer/${id}`, { status: action });
+      await api.post(action === "approved" ? '/api/device-transfer/complete' : '/api/device-transfer/reject', { transferCode: item.transfer_code });
       fetchTransfers();
     } catch (e: any) {
       Alert.alert("Error", e?.message || `Failed to ${action} transfer.`);
@@ -130,13 +131,13 @@ export default function TransferScreen() {
               {tab === "received" && item.status === "pending" && (
                 <View style={{ flexDirection: "row", gap: spacing[2], marginTop: spacing[3] }}>
                   <TouchableOpacity
-                    onPress={() => handleAction(item.id, "approved")}
+                    onPress={() => handleAction(item, "approved")}
                     style={{ flex: 1, backgroundColor: themeColors.green, borderRadius: borderRadius.lg, padding: spacing[2], alignItems: "center" }}
                   >
                     <Text style={{ color: "#fff", fontWeight: "600", fontSize: fontSize.sm }}>Accept</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleAction(item.id, "rejected")}
+                    onPress={() => handleAction(item, "rejected")}
                     style={{ flex: 1, backgroundColor: themeColors.red, borderRadius: borderRadius.lg, padding: spacing[2], alignItems: "center" }}
                   >
                     <Text style={{ color: "#fff", fontWeight: "600", fontSize: fontSize.sm }}>Decline</Text>

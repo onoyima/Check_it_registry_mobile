@@ -22,7 +22,7 @@ function PayoutSettingsScreen() {
     }
     setLoading(true);
     try {
-      await api.post('/business/payout-settings', { bank_name: bankName, account_number: accountNumber, account_name: accountName });
+      await api.post('/api/business/payout-settings', { bank_name: bankName, account_number: accountNumber, account_name: accountName });
       Alert.alert('Saved', 'Payout settings updated');
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Failed to save');

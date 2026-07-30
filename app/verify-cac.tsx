@@ -25,7 +25,7 @@ export default function VerifyCACScreen() {
     }
     setLoading(true);
     try {
-      const res: any = await api.post('/security/verify-cac', {
+      const res: any = await api.post('/api/security/cac/verify', {
         rc_number: rcNumber.trim(),
         company_name: companyName.trim() || undefined,
       });

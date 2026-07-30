@@ -106,7 +106,7 @@ export default function ReportDetailScreen() {
               <TouchableOpacity
                 onPress={async () => {
                   try {
-                    await api.patch(`/api/report-management/${id}`, { status: "resolved" });
+                    await api.put(`/api/report-management/${id}`, { status: "resolved" });
                     fetchReport();
                   } catch (e: any) {
                     Alert.alert("Error", e?.message || "Failed to update.");
@@ -119,7 +119,7 @@ export default function ReportDetailScreen() {
               <TouchableOpacity
                 onPress={async () => {
                   try {
-                    await api.patch(`/api/report-management/${id}`, { status: "under_investigation" });
+                    await api.put(`/api/report-management/${id}`, { status: "under_investigation" });
                     fetchReport();
                   } catch (e: any) {
                     Alert.alert("Error", e?.message || "Failed to update.");

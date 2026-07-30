@@ -34,7 +34,7 @@ function BusinessRegisterScreen() {
     }
     setLoading(true);
     try {
-      await api.post('/business/register', form);
+      await api.post('/api/business/onboard', form);
       showToast('Business registered successfully', 'success');
       await refreshUser();
       router.replace('/business');

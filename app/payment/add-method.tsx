@@ -25,7 +25,7 @@ export default function PaymentAddMethodScreen() {
 
     setLoading(true);
     try {
-      await api.post('/payments/add-method', { type, account_name: accountName, account_number: accountNumber, bank_name: bankName });
+      await api.post('/api/payments/methods', { type, account_name: accountName, account_number: accountNumber, bank_name: bankName });
       Alert.alert('Success', 'Payment method added', [{ text: 'OK', onPress: () => router.back() }]);
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Failed to add payment method');

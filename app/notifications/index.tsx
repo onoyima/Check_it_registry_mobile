@@ -50,14 +50,14 @@ export default function NotificationsScreen() {
 
   const markAsRead = async (id: string) => {
     try {
-      await api.patch(`/api/notifications/${id}`, { is_read: true });
+      await api.put(`/api/notifications/${id}/read`);
       setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, is_read: true } : n));
     } catch {}
   };
 
   const markAllAsRead = async () => {
     try {
-      await api.patch('/api/notifications/read-all', {});
+      await api.put('/api/notifications/read-all');
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
     } catch {}
   };

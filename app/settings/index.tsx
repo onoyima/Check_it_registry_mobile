@@ -28,7 +28,7 @@ export default function SettingsScreen() {
   useEffect(() => {
     (async () => {
       try {
-        const data = await api.get<Preferences>('/api/settings-management/preferences');
+        const data = await api.get<Preferences>('/api/settings/preferences');
         if (data) setPrefs((p) => ({ ...p, ...data, dark_mode: isDark }));
       } catch (_) {} finally {
         setLoading(false);
@@ -41,7 +41,7 @@ export default function SettingsScreen() {
     setPrefs(updated);
     setSaving(true);
     try {
-      await api.put('/api/settings-management/preferences', updated);
+      await api.put('/api/settings/preferences', updated);
     } catch (_) {
       setPrefs(prefs);
       showToast('Failed to update preference', 'error');

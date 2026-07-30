@@ -21,7 +21,7 @@ function AdminSystemSettingsScreen() {
 
   const fetchSettings = async () => {
     try {
-      const res = await api.get<{ settings: any }>('/admin-system/settings');
+      const res = await api.get<{ settings: any }>('/api/admin-system/settings');
       setSettings(res.settings || {});
     } catch {
       setSettings({});
@@ -37,7 +37,7 @@ function AdminSystemSettingsScreen() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await api.put('/admin-system/settings', { settings });
+      await api.put('/api/admin-system/settings', { settings });
       Alert.alert('Saved', 'Settings updated successfully');
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Failed to save settings');

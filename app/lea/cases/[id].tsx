@@ -45,7 +45,7 @@ function LEACaseDetailScreen() {
 
   const updateStatus = async (status: string) => {
     try {
-      await api.patch(`/api/lea-portal/cases/${id}`, { status });
+      await api.put(`/api/lea-portal/cases/${id}/status`, { status });
       fetchCase();
     } catch (e: any) {
       Alert.alert("Error", e?.message || "Failed to update.");

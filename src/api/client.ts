@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-const API_BASE = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3006/api').replace(/\/api\/?$/, '');
+const API_BASE = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3006/api').replace(/\/+$/, '');
 
 let authToken: string | null = null;
 
@@ -68,7 +68,10 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE}${endpoint}`, {
+  // Strip leading /api/ from endpoint since API_BASE already contains it
+  const normalizedEndpoint = endpoint.replace(/^\/api\//, '/');
+
+  const response = await fetch(`${API_BASE}${normalizedEndpoint}`, {
     method: options.method || 'GET',
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,

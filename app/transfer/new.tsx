@@ -23,7 +23,7 @@ export default function NewTransferScreen() {
     setLoading(true);
     setError(null);
     try {
-      await api.post("/api/device-transfer", {
+      await api.post("/api/device-transfer/initiate", {
         device_id: deviceIdentifier.trim(),
         to_email: recipientEmail.trim(),
       });

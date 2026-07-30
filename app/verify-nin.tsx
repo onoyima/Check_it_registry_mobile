@@ -26,7 +26,7 @@ export default function VerifyNINScreen() {
     }
     setLoading(true);
     try {
-      const res: any = await api.post('/security/verify-nin', { nin: cleaned });
+      const res: any = await api.post('/api/security/nin/verify', { nin: cleaned });
       setResult(res.data || res);
       showToast('NIN verified successfully', 'success');
     } catch (e: any) {

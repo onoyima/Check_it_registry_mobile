@@ -26,9 +26,9 @@ export default function ChangePasswordScreen() {
     setLoading(true);
     setError(null);
     try {
-      await api.put("/api/auth/change-password", {
-        current_password: currentPassword,
-        new_password: newPassword,
+      await api.put("/api/profile/password", {
+        currentPassword,
+        newPassword,
       });
       Alert.alert("Success", "Password changed successfully.", [
         { text: "OK", onPress: () => router.back() },
